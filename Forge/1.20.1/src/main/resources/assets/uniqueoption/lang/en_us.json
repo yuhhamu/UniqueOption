@@ -44,11 +44,10 @@
   "uniqueoption.mods.title": "Mod settings",
   "uniqueoption.mods.on": "On",
   "uniqueoption.mods.off": "Off",
-  "uniqueoption.mods.shared": "All versions",
-  "uniqueoption.mods.separate": "Per version",
+  "uniqueoption.mods.shared": "All",
   "uniqueoption.mods.col.enabled": "Enabled",
   "uniqueoption.mods.col.priority": "Priority",
-  "uniqueoption.mods.col.share": "Share",
+  "uniqueoption.mods.col.share": "Version",
   "uniqueoption.mods.keys": "Keys",
   "uniqueoption.mods.keys.title": "%s keys"
 }

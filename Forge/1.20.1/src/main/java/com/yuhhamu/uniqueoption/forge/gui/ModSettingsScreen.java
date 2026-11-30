@@ -82,7 +82,7 @@ public class ModSettingsScreen extends Screen {
                         s.enabled = !s.enabled;
                         rebuildWidgets();
                     }).bounds(left + 104, y, 40, 20).build());
-            addRenderableWidget(Button.builder(Component.translatable(s.shareAcrossVersions ? "uniqueoption.mods.shared" : "uniqueoption.mods.separate"),
+            addRenderableWidget(Button.builder((s.shareAcrossVersions ? Component.translatable("uniqueoption.mods.shared") : Component.literal(GameKeys.mcVersion())),
                     b -> {
                         s.shareAcrossVersions = !s.shareAcrossVersions;
                         rebuildWidgets();

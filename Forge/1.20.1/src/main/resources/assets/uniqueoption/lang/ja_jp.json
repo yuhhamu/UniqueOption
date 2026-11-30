@@ -44,11 +44,10 @@
   "uniqueoption.mods.title": "Mod設定",
   "uniqueoption.mods.on": "有効",
   "uniqueoption.mods.off": "無効",
-  "uniqueoption.mods.shared": "全版共通",
-  "uniqueoption.mods.separate": "版ごと",
+  "uniqueoption.mods.shared": "すべて",
   "uniqueoption.mods.col.enabled": "有効",
   "uniqueoption.mods.col.priority": "優先度",
-  "uniqueoption.mods.col.share": "共有",
+  "uniqueoption.mods.col.share": "バージョン",
   "uniqueoption.mods.keys": "キー",
   "uniqueoption.mods.keys.title": "%s のキー"
 }
