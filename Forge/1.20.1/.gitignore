@@ -1,0 +1,25 @@
+# build outputs
+.gradle/
+build/
+out/
+run/
+
+# logs
+*.log
+logs/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.eclipse/
+bin/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# local state
+.env
+*credentials*
+*.pem
