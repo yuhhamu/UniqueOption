@@ -10,13 +10,16 @@ import net.minecraft.network.chat.Component;
 
 import java.io.IOException;
 
-/** プロファイルの編集中に出る画面。ゲーム本来の設定画面を開き、終わったら保存か取り消しを選ぶ。 */
+/**
+ * 編集中にゲームの設定画面を閉じたときに出る確認。保存、破棄、編集を続けるを選ぶ。
+ * ゲームの設定画面を開くときの戻り先として渡すため、設定画面の「完了」で、ここに来る。
+ */
 public class EditScreen extends Screen {
     private final UniqueOptionScreen list;
     private final String profileId;
 
     EditScreen(UniqueOptionScreen list, String profileId) {
-        super(Component.translatable("uniqueoption.edit.title", profileId));
+        super(Component.translatable("uniqueoption.edit.exit.title", profileId));
         this.list = list;
         this.profileId = profileId;
     }
@@ -24,14 +27,15 @@ public class EditScreen extends Screen {
     @Override
     protected void init() {
         int left = this.width / 2 - 100;
-        addRenderableWidget(Button.builder(Component.translatable("uniqueoption.edit.open"), b -> {
+        int y = 84;
+        addRenderableWidget(Button.builder(Component.translatable("uniqueoption.edit.save"), b -> finish(true))
+                .bounds(left, y, 200, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("uniqueoption.edit.discard"), b -> finish(false))
+                .bounds(left, y + 24, 200, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("uniqueoption.edit.continue"), b -> {
             Minecraft mc = Minecraft.getInstance();
             mc.setScreen(new OptionsScreen(this, mc.options));
-        }).bounds(left, 70, 200, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("uniqueoption.edit.save"), b -> finish(true))
-                .bounds(left, this.height - 52, 98, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("uniqueoption.edit.cancel"), b -> finish(false))
-                .bounds(left + 102, this.height - 52, 98, 20).build());
+        }).bounds(left, y + 48, 200, 20).build());
     }
 
     private void finish(boolean save) {
@@ -59,9 +63,9 @@ public class EditScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
-        g.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
-        g.drawCenteredString(this.font, Component.translatable("uniqueoption.edit.hint1"), this.width / 2, 40, 0xA0A0A0);
-        g.drawCenteredString(this.font, Component.translatable("uniqueoption.edit.hint2"), this.width / 2, 52, 0xA0A0A0);
+        g.drawCenteredString(this.font, this.title, this.width / 2, 40, 0xFFFFFF);
+        g.drawCenteredString(this.font, Component.translatable("uniqueoption.edit.exit.message"), this.width / 2, 56,
+                0xA0A0A0);
         super.render(g, mouseX, mouseY, partialTick);
     }
 }

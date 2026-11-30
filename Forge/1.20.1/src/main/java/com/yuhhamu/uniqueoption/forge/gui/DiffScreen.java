@@ -6,6 +6,7 @@ import com.yuhhamu.uniqueoption.forge.ProfileActions;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -45,6 +46,10 @@ public class DiffScreen extends Screen {
 
     @Override
     protected void init() {
+        if (flash != null) {
+            message = flash;
+            flash = null;
+        }
         load();
         page = Math.max(0, Math.min(page, pageCount() - 1));
         int left = this.width / 2 - 100;
@@ -55,7 +60,9 @@ public class DiffScreen extends Screen {
         addRenderableWidget(prev);
         addRenderableWidget(next);
         addRenderableWidget(Button.builder(Component.translatable("uniqueoption.diff.apply"), b -> applyThis())
-                .bounds(left, this.height - 52, 200, 20).build());
+                .bounds(left, this.height - 52, 98, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("uniqueoption.diff.save"), b -> confirmSave())
+                .bounds(left + 102, this.height - 52, 98, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("uniqueoption.done"), b -> onClose())
                 .bounds(left, this.height - 28, 200, 20).build());
     }
@@ -63,6 +70,24 @@ public class DiffScreen extends Screen {
     private void turn(int delta) {
         page += delta;
         rebuildWidgets();
+    }
+
+    private static Component flash;
+
+    private void confirmSave() {
+        Minecraft mc = Minecraft.getInstance();
+        mc.setScreen(new ConfirmScreen(yes -> {
+            if (yes) {
+                try {
+                    ProfileActions.updateFromCurrent(profileId);
+                    flash = Component.translatable("uniqueoption.updated", profileId);
+                } catch (IOException | RuntimeException e) {
+                    flash = Component.translatable("uniqueoption.saveerror");
+                }
+            }
+            mc.setScreen(new DiffScreen(parent, profileId));
+        }, Component.translatable("uniqueoption.update.title"),
+                Component.translatable("uniqueoption.update.message", profileId)));
     }
 
     private void applyThis() {

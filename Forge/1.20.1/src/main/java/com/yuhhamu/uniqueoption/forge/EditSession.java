@@ -28,6 +28,10 @@ public final class EditSession {
         return activeId != null;
     }
 
+    public static String profileId() {
+        return activeId;
+    }
+
     private static Path backupFile() {
         return StorageDirs.globalDir().resolve("edit-backup.txt");
     }

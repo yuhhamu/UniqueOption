@@ -10,6 +10,7 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.OptionsScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -72,35 +73,33 @@ public class UniqueOptionScreen extends Screen {
         addRenderableWidget(prev);
         addRenderableWidget(next);
 
-        Button items = Button.builder(Component.translatable("uniqueoption.items"), b -> openItems())
-                .bounds(left, 146, 38, 20).build();
         Button edit = Button.builder(Component.translatable("uniqueoption.edit"), b -> openEdit())
+                .bounds(left, 146, 38, 20).build();
+        Button apply = Button.builder(Component.translatable("uniqueoption.apply"), b -> applySelected())
                 .bounds(left + 40, 146, 38, 20).build();
         Button diff = Button.builder(Component.translatable("uniqueoption.diff"), b -> openDiff())
                 .bounds(left + 80, 146, 38, 20).build();
-        Button update = Button.builder(Component.translatable("uniqueoption.update"), b -> confirmUpdate())
+        Button items = Button.builder(Component.translatable("uniqueoption.items"), b -> openItems())
                 .bounds(left + 120, 146, 38, 20).build();
         Button delete = Button.builder(Component.translatable("uniqueoption.delete"), b -> confirmDelete())
                 .bounds(left + 160, 146, 40, 20).build();
-        items.active = selected != null;
         edit.active = selected != null;
+        apply.active = selected != null;
         diff.active = selected != null;
-        update.active = selected != null;
+        items.active = selected != null;
         delete.active = selected != null;
         addRenderableWidget(edit);
-        addRenderableWidget(items);
+        addRenderableWidget(apply);
         addRenderableWidget(diff);
-        addRenderableWidget(update);
+        addRenderableWidget(items);
         addRenderableWidget(delete);
 
         addRenderableWidget(Button.builder(Component.translatable("uniqueoption.save"), b -> saveCurrent())
                 .bounds(left, this.height - 52, 98, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("uniqueoption.apply"), b -> applyNow())
-                .bounds(left + 102, this.height - 52, 98, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("uniqueoption.reset"), b -> confirmReset())
-                .bounds(left, this.height - 28, 98, 20).build());
+                .bounds(left + 102, this.height - 52, 98, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("uniqueoption.done"), b -> onClose())
-                .bounds(left + 102, this.height - 28, 98, 20).build());
+                .bounds(left, this.height - 28, 200, 20).build());
     }
 
     private void select(String id) {
@@ -120,7 +119,8 @@ public class UniqueOptionScreen extends Screen {
     private void openEdit() {
         try {
             EditSession.begin(selected);
-            Minecraft.getInstance().setScreen(new EditScreen(this, selected));
+            Minecraft mc = Minecraft.getInstance();
+            mc.setScreen(new OptionsScreen(new EditScreen(this, selected), mc.options));
         } catch (IOException | RuntimeException e) {
             message = Component.translatable("uniqueoption.edit.error");
             rebuildWidgets();
@@ -146,28 +146,11 @@ public class UniqueOptionScreen extends Screen {
         rebuildWidgets();
     }
 
-    private void applyNow() {
-        ClientApply.Outcome o = ClientApply.applyNow();
+    private void applySelected() {
+        ClientApply.Outcome o = ClientApply.applyProfile(selected);
         message = o.profileFound
                 ? Component.translatable("uniqueoption.applied", o.keys, o.options)
                 : Component.translatable("uniqueoption.noprofile");
-    }
-
-    private void confirmUpdate() {
-        final String id = selected;
-        Minecraft mc = Minecraft.getInstance();
-        mc.setScreen(new ConfirmScreen(yes -> {
-            if (yes) {
-                try {
-                    ProfileActions.updateFromCurrent(id);
-                    message = Component.translatable("uniqueoption.updated", id);
-                } catch (IOException e) {
-                    message = Component.translatable("uniqueoption.saveerror");
-                }
-            }
-            mc.setScreen(new UniqueOptionScreen(parent, id));
-        }, Component.translatable("uniqueoption.update.title"),
-                Component.translatable("uniqueoption.update.message", id)));
     }
 
     private void confirmDelete() {

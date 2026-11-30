@@ -17,6 +17,7 @@ public final class ClientBootstrap {
     public static void init() {
         MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::onClientTick);
         MinecraftForge.EVENT_BUS.addListener(OptionsButton::onScreenInit);
+        MinecraftForge.EVENT_BUS.addListener(OptionsButton::onScreenRender);
     }
 
     private static void onClientTick(TickEvent.ClientTickEvent event) {
