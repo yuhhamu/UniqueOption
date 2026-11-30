@@ -64,8 +64,6 @@ public class EditScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
         g.drawCenteredString(this.font, this.title, this.width / 2, 40, 0xFFFFFF);
-        g.drawCenteredString(this.font, Component.translatable("uniqueoption.edit.exit.message"), this.width / 2, 56,
-                0xA0A0A0);
         super.render(g, mouseX, mouseY, partialTick);
     }
 }
