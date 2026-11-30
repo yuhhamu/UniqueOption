@@ -45,7 +45,7 @@ public class RenameScreen extends Screen {
             String name = box.getValue().trim();
             p.name = name.isEmpty() ? profileId : name;
             ProfileStore.write(profileId, p);
-            result = Component.translatable("uniqueoption.saved", p.name);
+            result = null;
         } catch (IOException | RuntimeException e) {
             result = Component.translatable("uniqueoption.saveerror");
         }

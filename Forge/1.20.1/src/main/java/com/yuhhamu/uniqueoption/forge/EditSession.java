@@ -1,6 +1,7 @@
 package com.yuhhamu.uniqueoption.forge;
 
 import com.mojang.logging.LogUtils;
+import com.yuhhamu.uniqueoption.core.ModSettings;
 import com.yuhhamu.uniqueoption.core.Profile;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -10,7 +11,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * プロファイルの編集。プロファイルの内容をゲームに一時的に読み込み、ゲーム本来の設定画面で変更してもらい、
@@ -20,6 +23,7 @@ import java.util.List;
 public final class EditSession {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static String activeId;
+    private static Map<String, ModSettings> mods = new LinkedHashMap<>();
 
     private EditSession() {
     }
@@ -30,6 +34,28 @@ public final class EditSession {
 
     public static String profileId() {
         return activeId;
+    }
+
+    /** 編集中のModごとの設定。保存で、プロファイルへ書く。破棄すれば捨てる。 */
+    public static Map<String, ModSettings> mods() {
+        return mods;
+    }
+
+    private static Map<String, ModSettings> copyOf(Map<String, ModSettings> source) {
+        Map<String, ModSettings> copy = new LinkedHashMap<>();
+        if (source != null) {
+            for (Map.Entry<String, ModSettings> e : source.entrySet()) {
+                ModSettings from = e.getValue();
+                ModSettings to = new ModSettings();
+                to.enabled = from.enabled;
+                to.priority = from.priority;
+                to.shareAcrossVersions = from.shareAcrossVersions;
+                to.keyAliases = from.keyAliases == null ? new LinkedHashMap<String, String>()
+                        : new LinkedHashMap<String, String>(from.keyAliases);
+                copy.put(e.getKey(), to);
+            }
+        }
+        return copy;
     }
 
     private static Path backupFile() {
@@ -49,6 +75,7 @@ public final class EditSession {
         Files.createDirectories(backupFile().getParent());
         Files.write(backupFile(), lines, StandardCharsets.UTF_8);
         activeId = id;
+        mods = copyOf(profile.mods);
         try {
             ClientApply.loadIntoGame(profile);
         } catch (IOException | RuntimeException e) {
@@ -64,7 +91,7 @@ public final class EditSession {
             return;
         }
         try {
-            ProfileActions.updateFromCurrent(id);
+            ProfileActions.updateFromCurrent(id, mods);
         } finally {
             restore();
         }
@@ -98,5 +125,6 @@ public final class EditSession {
             Files.deleteIfExists(backup);
         }
         activeId = null;
+        mods = new LinkedHashMap<>();
     }
 }

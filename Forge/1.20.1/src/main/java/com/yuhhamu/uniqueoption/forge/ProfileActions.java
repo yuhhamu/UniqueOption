@@ -1,6 +1,7 @@
 package com.yuhhamu.uniqueoption.forge;
 
 import com.yuhhamu.uniqueoption.core.ConflictPolicy;
+import com.yuhhamu.uniqueoption.core.ModSettings;
 import com.yuhhamu.uniqueoption.core.Profile;
 import com.yuhhamu.uniqueoption.core.ProfileCapture;
 import com.yuhhamu.uniqueoption.core.ProfileDiff;
@@ -12,7 +13,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /** 画面から呼ぶ、プロファイルの作成・更新・差分の計算。 */
 public final class ProfileActions {
@@ -36,6 +39,13 @@ public final class ProfileActions {
     /** 既存のプロファイルを、現在の設定で上書きする。除外した項目と予備キーは残す。 */
     public static void updateFromCurrent(String id) throws IOException {
         save(id, ProfileStore.read(id));
+    }
+
+    /** 編集の保存。Modごとの設定も、渡されたものに置き換えてから、現在の設定で上書きする。 */
+    public static void updateFromCurrent(String id, Map<String, ModSettings> mods) throws IOException {
+        Profile base = ProfileStore.read(id);
+        base.mods = new LinkedHashMap<String, ModSettings>(mods);
+        save(id, base);
     }
 
     private static void save(String id, Profile base) throws IOException {

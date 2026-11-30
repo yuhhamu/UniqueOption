@@ -5,7 +5,6 @@ import com.yuhhamu.uniqueoption.forge.ProfileStore;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.OptionsScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -18,11 +17,13 @@ import java.io.IOException;
 public class EditScreen extends Screen {
     private final UniqueOptionScreen list;
     private final String profileId;
+    private final Screen menu;
 
-    EditScreen(UniqueOptionScreen list, String profileId) {
+    EditScreen(UniqueOptionScreen list, String profileId, Screen menu) {
         super(Component.translatable("uniqueoption.edit.exit.title", ProfileStore.displayName(profileId)));
         this.list = list;
         this.profileId = profileId;
+        this.menu = menu;
     }
 
     @Override
@@ -33,10 +34,8 @@ public class EditScreen extends Screen {
                 .bounds(left, y, 200, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("uniqueoption.edit.discard"), b -> finish(false))
                 .bounds(left, y + 24, 200, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("uniqueoption.edit.continue"), b -> {
-            Minecraft mc = Minecraft.getInstance();
-            mc.setScreen(new OptionsScreen(this, mc.options));
-        }).bounds(left, y + 48, 200, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("uniqueoption.edit.continue"),
+                b -> Minecraft.getInstance().setScreen(menu)).bounds(left, y + 48, 200, 20).build());
     }
 
     private void finish(boolean save) {
@@ -44,10 +43,10 @@ public class EditScreen extends Screen {
         try {
             if (save) {
                 EditSession.save();
-                result = Component.translatable("uniqueoption.saved", profileId);
+                result = null;
             } else {
                 EditSession.cancel();
-                result = Component.translatable("uniqueoption.edit.cancelled");
+                result = null;
             }
         } catch (IOException | RuntimeException e) {
             result = Component.translatable("uniqueoption.saveerror");

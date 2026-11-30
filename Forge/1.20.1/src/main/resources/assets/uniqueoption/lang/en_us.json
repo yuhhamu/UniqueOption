@@ -37,5 +37,16 @@
   "uniqueoption.diff.save": "Save to profile",
   "uniqueoption.rename": "Rename",
   "uniqueoption.rename.title": "Rename profile",
-  "uniqueoption.cancel": "Cancel"
+  "uniqueoption.cancel": "Cancel",
+  "uniqueoption.edit.controls": "Controls",
+  "uniqueoption.edit.other": "Other settings",
+  "uniqueoption.mods.open": "Mod settings",
+  "uniqueoption.mods.title": "Mod settings",
+  "uniqueoption.mods.on": "On",
+  "uniqueoption.mods.off": "Off",
+  "uniqueoption.mods.shared": "All versions",
+  "uniqueoption.mods.separate": "Per version",
+  "uniqueoption.mods.col.enabled": "Enabled",
+  "uniqueoption.mods.col.priority": "Priority",
+  "uniqueoption.mods.col.share": "Share"
 }

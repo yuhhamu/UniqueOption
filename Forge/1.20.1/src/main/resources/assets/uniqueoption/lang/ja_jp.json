@@ -37,5 +37,16 @@
   "uniqueoption.diff.save": "プロファイルへ反映",
   "uniqueoption.rename": "名前変更",
   "uniqueoption.rename.title": "プロファイル名を変更",
-  "uniqueoption.cancel": "キャンセル"
+  "uniqueoption.cancel": "キャンセル",
+  "uniqueoption.edit.controls": "操作設定",
+  "uniqueoption.edit.other": "その他の設定",
+  "uniqueoption.mods.open": "Mod設定",
+  "uniqueoption.mods.title": "Mod設定",
+  "uniqueoption.mods.on": "有効",
+  "uniqueoption.mods.off": "無効",
+  "uniqueoption.mods.shared": "全版共通",
+  "uniqueoption.mods.separate": "版ごと",
+  "uniqueoption.mods.col.enabled": "有効",
+  "uniqueoption.mods.col.priority": "優先度",
+  "uniqueoption.mods.col.share": "共有"
 }

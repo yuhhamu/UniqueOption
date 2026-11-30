@@ -5,6 +5,7 @@ import com.yuhhamu.uniqueoption.forge.ProfileStore;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.OptionsScreen;
+import net.minecraft.client.gui.screens.controls.KeyBindsScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.event.ScreenEvent;
 
@@ -26,6 +27,11 @@ public final class OptionsButton {
             event.addListener(Button.builder(Component.translatable("uniqueoption.button.open"),
                     b -> screen.getMinecraft().setScreen(new UniqueOptionScreen(screen)))
                     .bounds(6, 6, 100, 20).build());
+        }
+        if (event.getScreen() instanceof KeyBindsScreen screen && EditSession.active()) {
+            event.addListener(Button.builder(Component.translatable("uniqueoption.mods.open"),
+                    b -> screen.getMinecraft().setScreen(new ModSettingsScreen(screen)))
+                    .bounds(screen.width - 106, 0, 100, 20).build());
         }
     }
 }
