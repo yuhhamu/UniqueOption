@@ -50,6 +50,8 @@ public final class EditSession {
                 to.enabled = from.enabled;
                 to.priority = from.priority;
                 to.shareAcrossVersions = from.shareAcrossVersions;
+                to.keyPriorities = from.keyPriorities == null ? new LinkedHashMap<String, Integer>()
+                        : new LinkedHashMap<String, Integer>(from.keyPriorities);
                 to.keyAliases = from.keyAliases == null ? new LinkedHashMap<String, String>()
                         : new LinkedHashMap<String, String>(from.keyAliases);
                 copy.put(e.getKey(), to);

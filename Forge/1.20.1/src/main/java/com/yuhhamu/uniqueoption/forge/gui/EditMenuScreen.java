@@ -6,10 +6,10 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.OptionsScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.controls.ControlsScreen;
+import net.minecraft.client.gui.screens.controls.KeyBindsScreen;
 import net.minecraft.network.chat.Component;
 
-/** 編集の入口。操作設定か、そのほかの設定かを選ぶ。どちらも、ゲーム本来の画面をそのまま開く。 */
+/** 編集の入口。キー割り当てか、そのほかの設定かを選ぶ。どちらも、ゲーム本来の画面をそのまま開く。 */
 public class EditMenuScreen extends Screen {
     private final UniqueOptionScreen list;
     private final String profileId;
@@ -26,7 +26,7 @@ public class EditMenuScreen extends Screen {
         int y = 70;
         addRenderableWidget(Button.builder(Component.translatable("uniqueoption.edit.controls"), b -> {
             Minecraft mc = Minecraft.getInstance();
-            mc.setScreen(new ControlsScreen(this, mc.options));
+            mc.setScreen(new KeyBindsScreen(this, mc.options));
         }).bounds(left, y, 200, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("uniqueoption.edit.other"), b -> {
             Minecraft mc = Minecraft.getInstance();

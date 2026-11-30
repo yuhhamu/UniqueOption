@@ -56,6 +56,18 @@ final class IconButton extends Button {
             ".#######.",
             "........."};
 
+    /** リセット(戻す矢印)。 */
+    static final String[] RESET = {
+            "..#######",
+            ".#.....##",
+            "#......##",
+            "###...##.",
+            ".#.#####.",
+            "........#",
+            "#.......#",
+            ".#.....#.",
+            "..#####.."};
+
     private final String[] icon;
     private final int color;
 

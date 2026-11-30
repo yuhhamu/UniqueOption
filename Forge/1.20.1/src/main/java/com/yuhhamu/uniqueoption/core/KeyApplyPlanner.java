@@ -45,16 +45,18 @@ public final class KeyApplyPlanner {
             ModSettings ms = profile.settingsOf(mod);
             KeyEntry entry = null;
             int order = -1;
+            int priority = ms.priority;
             if (ms.enabled) {
                 String canonical = ms.canonicalId(ik.name);
                 int[] idx = new int[1];
                 entry = select(profile, mod, canonical, mcVersion, ms, idx);
                 order = idx[0];
+                priority = ms.priorityOf(canonical);
             }
             if (entry == null) {
                 unmanaged.add(ik);
             } else {
-                targets.add(new Target(ik, entry, ms.priority, order));
+                targets.add(new Target(ik, entry, priority, order));
             }
         }
 

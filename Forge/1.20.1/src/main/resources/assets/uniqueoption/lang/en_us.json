@@ -38,7 +38,7 @@
   "uniqueoption.rename": "Rename",
   "uniqueoption.rename.title": "Rename profile",
   "uniqueoption.cancel": "Cancel",
-  "uniqueoption.edit.controls": "Controls",
+  "uniqueoption.edit.controls": "Key binds",
   "uniqueoption.edit.other": "Other settings",
   "uniqueoption.mods.open": "Mod settings",
   "uniqueoption.mods.title": "Mod settings",
@@ -48,5 +48,7 @@
   "uniqueoption.mods.separate": "Per version",
   "uniqueoption.mods.col.enabled": "Enabled",
   "uniqueoption.mods.col.priority": "Priority",
-  "uniqueoption.mods.col.share": "Share"
+  "uniqueoption.mods.col.share": "Share",
+  "uniqueoption.mods.keys": "Keys",
+  "uniqueoption.mods.keys.title": "%s keys"
 }

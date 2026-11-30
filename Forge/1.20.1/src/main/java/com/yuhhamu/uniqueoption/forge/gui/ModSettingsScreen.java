@@ -82,22 +82,14 @@ public class ModSettingsScreen extends Screen {
                         s.enabled = !s.enabled;
                         rebuildWidgets();
                     }).bounds(left + 104, y, 40, 20).build());
-            addRenderableWidget(Button.builder(Component.literal("-"), b -> {
-                s.priority--;
-                rebuildWidgets();
-            }).bounds(left + 150, y, 20, 20).build());
-            StringWidget value = new StringWidget(left + 170, y, 24, 20, Component.literal(String.valueOf(s.priority)), this.font);
-            value.alignCenter();
-            addRenderableWidget(value);
-            addRenderableWidget(Button.builder(Component.literal("+"), b -> {
-                s.priority++;
-                rebuildWidgets();
-            }).bounds(left + 194, y, 20, 20).build());
             addRenderableWidget(Button.builder(Component.translatable(s.shareAcrossVersions ? "uniqueoption.mods.shared" : "uniqueoption.mods.separate"),
                     b -> {
                         s.shareAcrossVersions = !s.shareAcrossVersions;
                         rebuildWidgets();
-                    }).bounds(left + 220, y, 60, 20).build());
+                    }).bounds(left + 150, y, 60, 20).build());
+            addRenderableWidget(Button.builder(Component.translatable("uniqueoption.mods.keys"),
+                    b -> Minecraft.getInstance().setScreen(new ModKeysScreen(this, mod)))
+                    .bounds(left + 214, y, 50, 20).build());
             y += ROW_HEIGHT;
         }
         addRenderableWidget(Button.builder(Component.translatable("uniqueoption.done"), b -> onClose())
@@ -123,10 +115,9 @@ public class ModSettingsScreen extends Screen {
         g.drawCenteredString(this.font, this.title, this.width / 2, 12, 0xFFFFFF);
         int left = this.width / 2 - 140;
         g.drawString(this.font, Component.translatable("uniqueoption.mods.col.enabled"), left + 104, 30, 0xA0A0A0);
-        g.drawString(this.font, Component.translatable("uniqueoption.mods.col.priority"), left + 150, 30, 0xA0A0A0);
-        g.drawString(this.font, Component.translatable("uniqueoption.mods.col.share"), left + 220, 30, 0xA0A0A0);
+                g.drawString(this.font, Component.translatable("uniqueoption.mods.col.share"), left + 150, 30, 0xA0A0A0);
         if (maxScroll() > 0) {
-            int trackX = left + 288;
+            int trackX = left + 270;
             int trackHeight = visibleRows() * ROW_HEIGHT - 2;
             g.fill(trackX, TOP, trackX + 4, TOP + trackHeight, 0xFF303030);
             int thumb = Math.max(8, trackHeight * visibleRows() / mods.size());
