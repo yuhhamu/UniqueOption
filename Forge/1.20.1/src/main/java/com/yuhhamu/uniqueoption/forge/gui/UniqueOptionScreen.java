@@ -1,6 +1,7 @@
 package com.yuhhamu.uniqueoption.forge.gui;
 
 import com.yuhhamu.uniqueoption.forge.ClientApply;
+import com.yuhhamu.uniqueoption.forge.EditSession;
 import com.yuhhamu.uniqueoption.forge.ProfileActions;
 import com.yuhhamu.uniqueoption.forge.ProfileStore;
 import net.minecraft.client.KeyMapping;
@@ -72,17 +73,21 @@ public class UniqueOptionScreen extends Screen {
         addRenderableWidget(next);
 
         Button items = Button.builder(Component.translatable("uniqueoption.items"), b -> openItems())
-                .bounds(left, 146, 48, 20).build();
+                .bounds(left, 146, 38, 20).build();
+        Button edit = Button.builder(Component.translatable("uniqueoption.edit"), b -> openEdit())
+                .bounds(left + 40, 146, 38, 20).build();
         Button diff = Button.builder(Component.translatable("uniqueoption.diff"), b -> openDiff())
-                .bounds(left + 50, 146, 48, 20).build();
+                .bounds(left + 80, 146, 38, 20).build();
         Button update = Button.builder(Component.translatable("uniqueoption.update"), b -> confirmUpdate())
-                .bounds(left + 100, 146, 48, 20).build();
+                .bounds(left + 120, 146, 38, 20).build();
         Button delete = Button.builder(Component.translatable("uniqueoption.delete"), b -> confirmDelete())
-                .bounds(left + 150, 146, 50, 20).build();
+                .bounds(left + 160, 146, 40, 20).build();
         items.active = selected != null;
+        edit.active = selected != null;
         diff.active = selected != null;
         update.active = selected != null;
         delete.active = selected != null;
+        addRenderableWidget(edit);
         addRenderableWidget(items);
         addRenderableWidget(diff);
         addRenderableWidget(update);
@@ -110,6 +115,20 @@ public class UniqueOptionScreen extends Screen {
 
     private void openItems() {
         Minecraft.getInstance().setScreen(new ItemsScreen(this, selected));
+    }
+
+    private void openEdit() {
+        try {
+            EditSession.begin(selected);
+            Minecraft.getInstance().setScreen(new EditScreen(this, selected));
+        } catch (IOException | RuntimeException e) {
+            message = Component.translatable("uniqueoption.edit.error");
+            rebuildWidgets();
+        }
+    }
+
+    static void setMessage(Component text) {
+        message = text;
     }
 
     private void openDiff() {

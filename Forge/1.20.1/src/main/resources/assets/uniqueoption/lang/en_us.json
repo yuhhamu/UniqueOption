@@ -40,5 +40,14 @@
   "uniqueoption.diff.none": "No differences",
   "uniqueoption.diff.apply": "Apply this profile",
   "uniqueoption.diff.key": "Key",
-  "uniqueoption.diff.option": "Option"
+  "uniqueoption.diff.option": "Option",
+  "uniqueoption.edit": "Edit",
+  "uniqueoption.edit.title": "Editing %s",
+  "uniqueoption.edit.hint1": "Change settings and keys on the game's own screens.",
+  "uniqueoption.edit.hint2": "Press Save when you are done.",
+  "uniqueoption.edit.open": "Open game settings",
+  "uniqueoption.edit.save": "Save",
+  "uniqueoption.edit.cancel": "Cancel",
+  "uniqueoption.edit.cancelled": "Editing cancelled",
+  "uniqueoption.edit.error": "Could not start editing"
 }

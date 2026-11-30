@@ -24,6 +24,7 @@ public final class ClientBootstrap {
             return;
         }
         done = true;
+        EditSession.recoverLeftover();
         ClientApply.run();
     }
 }

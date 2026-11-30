@@ -40,5 +40,14 @@
   "uniqueoption.diff.none": "差分はありません",
   "uniqueoption.diff.apply": "このプロファイルを適用",
   "uniqueoption.diff.key": "キー",
-  "uniqueoption.diff.option": "オプション"
+  "uniqueoption.diff.option": "オプション",
+  "uniqueoption.edit": "編集",
+  "uniqueoption.edit.title": "%s を編集中",
+  "uniqueoption.edit.hint1": "ゲーム本来の画面で、設定とキーを変更します。",
+  "uniqueoption.edit.hint2": "終わったら保存を押します。",
+  "uniqueoption.edit.open": "ゲームの設定を開く",
+  "uniqueoption.edit.save": "保存",
+  "uniqueoption.edit.cancel": "取り消し",
+  "uniqueoption.edit.cancelled": "編集を取り消しました",
+  "uniqueoption.edit.error": "編集を始められませんでした"
 }

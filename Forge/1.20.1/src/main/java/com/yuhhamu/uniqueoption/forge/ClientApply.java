@@ -94,6 +94,14 @@ public final class ClientApply {
         }
     }
 
+    /** プロファイルの内容を、状態ファイルや記録を変えずに、ゲームへ読み込む。編集の開始に使う。 */
+    static void loadIntoGame(Profile profile) throws IOException {
+        Minecraft mc = Minecraft.getInstance();
+        List<String> report = new ArrayList<>();
+        mergeOptions(mc, profile, report);
+        applyKeys(mc.options, profile, new ArrayList<String>(), report);
+    }
+
     private static List<String> names(Options options) {
         List<String> list = new ArrayList<>();
         for (KeyMapping m : options.keyMappings) {
