@@ -16,6 +16,8 @@ public final class AppliedState {
 
     public int schema = 1;
     public String profileId;
+    /** 最後に適用したプロファイル。画面で、適用中として示す。 */
+    public String appliedProfileId;
     public String firstLaunch = "applied";
     /** 見たことがあるキー。nullは、この項目が無い古い形式。 */
     public List<String> seenKeymappings;

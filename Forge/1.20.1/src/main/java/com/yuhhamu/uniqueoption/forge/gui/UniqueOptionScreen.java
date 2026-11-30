@@ -4,11 +4,13 @@ import com.yuhhamu.uniqueoption.forge.ClientApply;
 import com.yuhhamu.uniqueoption.forge.EditSession;
 import com.yuhhamu.uniqueoption.forge.ProfileActions;
 import com.yuhhamu.uniqueoption.forge.ProfileStore;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.OptionsScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -18,14 +20,17 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** プロファイルの一覧。選んだプロファイルの項目・差分・更新・削除と、キーを既定に戻す操作を行う。 */
+/** プロファイルの一覧。各行の右のボタンで、編集・適用・削除を行う。適用は差分画面を開く。 */
 public class UniqueOptionScreen extends Screen {
     private static final int MAX_ROWS = 4;
+    private static final int ROW_BUTTON = 20;
     private final Screen parent;
     private final List<String> profiles = new ArrayList<>();
     private int page;
     private String selected;
     private boolean jumpToSelected;
+    private boolean firstOpened;
+    private String applied;
     private static Component message;
 
     public UniqueOptionScreen(Screen parent) {
@@ -47,6 +52,12 @@ public class UniqueOptionScreen extends Screen {
     protected void init() {
         profiles.clear();
         profiles.addAll(ProfileStore.ids());
+        applied = ClientApply.appliedProfileId();
+        if (selected == null && !firstOpened) {
+            selected = applied;
+            jumpToSelected = selected != null;
+        }
+        firstOpened = true;
         if (selected != null && !profiles.contains(selected)) {
             selected = null;
         }
@@ -55,44 +66,32 @@ public class UniqueOptionScreen extends Screen {
         }
         jumpToSelected = false;
         page = Math.max(0, Math.min(page, pageCount() - 1));
-        int left = this.width / 2 - 100;
+        int center = this.width / 2;
+        int left = center - 100;
+        int rowLeft = center - 90;
         int y = 38;
         int from = page * MAX_ROWS;
         int to = Math.min(profiles.size(), from + MAX_ROWS);
         for (int i = from; i < to; i++) {
             final String id = profiles.get(i);
-            String label = id.equals(selected) ? "> " + id : id;
-            addRenderableWidget(Button.builder(Component.literal(label), b -> select(id))
-                    .bounds(left, y, 200, 20).build());
-            y += 21;
+            boolean isApplied = id.equals(applied);
+            StringWidget name = new StringWidget(rowLeft, y, 110, 20,
+                    Component.literal(isApplied ? "> " + id : id).withStyle(isApplied ? ChatFormatting.GREEN : ChatFormatting.WHITE),
+                    this.font);
+            name.alignLeft();
+            addRenderableWidget(name);
+            int x = rowLeft + 114;
+            x = rowButton(x, y, "uniqueoption.edit", IconButton.PENCIL, 0xFFFFFF, () -> openEdit(id));
+            x = rowButton(x, y, "uniqueoption.apply", IconButton.CHECK, 0x55FF55, () -> openDiff(id));
+            rowButton(x, y, "uniqueoption.delete", IconButton.TRASH, 0xFF5555, () -> confirmDelete(id));
+            y += 22;
         }
-        Button prev = Button.builder(Component.literal("<"), b -> turn(-1)).bounds(left, 123, 30, 20).build();
-        Button next = Button.builder(Component.literal(">"), b -> turn(1)).bounds(left + 170, 123, 30, 20).build();
+        Button prev = Button.builder(Component.literal("<"), b -> turn(-1)).bounds(left, 130, 30, 20).build();
+        Button next = Button.builder(Component.literal(">"), b -> turn(1)).bounds(left + 170, 130, 30, 20).build();
         prev.active = page > 0;
         next.active = page < pageCount() - 1;
         addRenderableWidget(prev);
         addRenderableWidget(next);
-
-        Button edit = Button.builder(Component.translatable("uniqueoption.edit"), b -> openEdit())
-                .bounds(left, 146, 38, 20).build();
-        Button apply = Button.builder(Component.translatable("uniqueoption.apply"), b -> applySelected())
-                .bounds(left + 40, 146, 38, 20).build();
-        Button diff = Button.builder(Component.translatable("uniqueoption.diff"), b -> openDiff())
-                .bounds(left + 80, 146, 38, 20).build();
-        Button items = Button.builder(Component.translatable("uniqueoption.items"), b -> openItems())
-                .bounds(left + 120, 146, 38, 20).build();
-        Button delete = Button.builder(Component.translatable("uniqueoption.delete"), b -> confirmDelete())
-                .bounds(left + 160, 146, 40, 20).build();
-        edit.active = selected != null;
-        apply.active = selected != null;
-        diff.active = selected != null;
-        items.active = selected != null;
-        delete.active = selected != null;
-        addRenderableWidget(edit);
-        addRenderableWidget(apply);
-        addRenderableWidget(diff);
-        addRenderableWidget(items);
-        addRenderableWidget(delete);
 
         addRenderableWidget(Button.builder(Component.translatable("uniqueoption.save"), b -> saveCurrent())
                 .bounds(left, this.height - 52, 98, 20).build());
@@ -102,9 +101,9 @@ public class UniqueOptionScreen extends Screen {
                 .bounds(left, this.height - 28, 200, 20).build());
     }
 
-    private void select(String id) {
-        selected = id;
-        rebuildWidgets();
+    private int rowButton(int x, int y, String key, String[] icon, int color, Runnable action) {
+        addRenderableWidget(new IconButton(x, y, ROW_BUTTON, Component.translatable(key), icon, color, action));
+        return x + ROW_BUTTON + 2;
     }
 
     private void turn(int delta) {
@@ -112,15 +111,11 @@ public class UniqueOptionScreen extends Screen {
         rebuildWidgets();
     }
 
-    private void openItems() {
-        Minecraft.getInstance().setScreen(new ItemsScreen(this, selected));
-    }
-
-    private void openEdit() {
+    private void openEdit(String id) {
         try {
-            EditSession.begin(selected);
+            EditSession.begin(id);
             Minecraft mc = Minecraft.getInstance();
-            mc.setScreen(new OptionsScreen(new EditScreen(this, selected), mc.options));
+            mc.setScreen(new OptionsScreen(new EditScreen(this, id), mc.options));
         } catch (IOException | RuntimeException e) {
             message = Component.translatable("uniqueoption.edit.error");
             rebuildWidgets();
@@ -131,8 +126,8 @@ public class UniqueOptionScreen extends Screen {
         message = text;
     }
 
-    private void openDiff() {
-        Minecraft.getInstance().setScreen(new DiffScreen(this, selected));
+    private void openDiff(String id) {
+        Minecraft.getInstance().setScreen(new DiffScreen(this, id));
     }
 
     private void saveCurrent() {
@@ -146,15 +141,7 @@ public class UniqueOptionScreen extends Screen {
         rebuildWidgets();
     }
 
-    private void applySelected() {
-        ClientApply.Outcome o = ClientApply.applyProfile(selected);
-        message = o.profileFound
-                ? Component.translatable("uniqueoption.applied", o.keys, o.options)
-                : Component.translatable("uniqueoption.noprofile");
-    }
-
-    private void confirmDelete() {
-        final String id = selected;
+    private void confirmDelete(final String id) {
         Minecraft mc = Minecraft.getInstance();
         mc.setScreen(new ConfirmScreen(yes -> {
             if (yes) {
@@ -164,7 +151,7 @@ public class UniqueOptionScreen extends Screen {
                     // 失敗しても一覧に残るだけで、再度試せる
                 }
             }
-            mc.setScreen(new UniqueOptionScreen(parent, yes ? null : id));
+            mc.setScreen(new UniqueOptionScreen(parent, null));
         }, Component.translatable("uniqueoption.delete.title"),
                 Component.translatable("uniqueoption.delete.message", id)));
     }
@@ -194,9 +181,9 @@ public class UniqueOptionScreen extends Screen {
             g.drawCenteredString(this.font, Component.translatable("uniqueoption.none"), this.width / 2, 60, 0xA0A0A0);
         }
         g.drawCenteredString(this.font, Component.translatable("uniqueoption.page", page + 1, pageCount()),
-                this.width / 2, 129, 0xA0A0A0);
+                this.width / 2, 136, 0xA0A0A0);
         if (message != null) {
-            g.drawCenteredString(this.font, message, this.width / 2, 172, 0x80FF80);
+            g.drawCenteredString(this.font, message, this.width / 2, 160, 0x80FF80);
         }
         super.render(g, mouseX, mouseY, partialTick);
     }

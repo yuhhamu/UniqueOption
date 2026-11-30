@@ -79,6 +79,16 @@ public final class ClientApply {
         }
     }
 
+    /** 最後に適用したプロファイルの名前。無ければnull。 */
+    public static String appliedProfileId() {
+        try {
+            Path state = statePath();
+            return Files.exists(state) ? AppliedState.read(state).appliedProfileId : null;
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
     /** 画面の今すぐ適用。見たかどうかにかかわらず、すべてを適用する。 */
     public static Outcome applyNow() {
         return applyProfile(DEFAULT_PROFILE);
@@ -134,6 +144,7 @@ public final class ClientApply {
         if (DEFAULT_PROFILE.equals(profileId) || previous == null) {
             state.profileId = profile.id == null ? profileId : profile.id;
         }
+        state.appliedProfileId = profile.id == null ? profileId : profile.id;
         state.seenKeymappings = names(options);
         state.seenMods = new ArrayList<>(GameKeys.loadedMods());
         state.write(statePath());
