@@ -122,7 +122,7 @@ public final class EditSession {
         if (Files.exists(backup)) {
             List<String> lines = Files.readAllLines(backup, StandardCharsets.UTF_8);
             Files.write(optionsFile(mc), lines, StandardCharsets.UTF_8);
-            mc.options.load();
+            ClientApply.loadOptions(mc);
             KeyMapping.resetMapping();
             Files.deleteIfExists(backup);
         }

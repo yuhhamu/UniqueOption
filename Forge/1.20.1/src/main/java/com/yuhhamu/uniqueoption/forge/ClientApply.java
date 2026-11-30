@@ -157,6 +157,17 @@ public final class ClientApply {
         return new Outcome(true, keyCount, optionCount);
     }
 
+    /** options.txtを読み込み直す。言語が変わったときは、ゲーム本来の言語設定と同じ手順で読み込み直す。 */
+    static void loadOptions(Minecraft mc) {
+        String before = mc.options.languageCode;
+        mc.options.load();
+        String after = mc.options.languageCode;
+        if (after != null && !after.equals(before)) {
+            mc.getLanguageManager().setSelected(after);
+            mc.reloadResourcePacks();
+        }
+    }
+
     private static int mergeOptions(Minecraft mc, Profile profile, List<String> report) throws IOException {
         if (profile.options == null || profile.options.values.isEmpty()) {
             return 0;
@@ -170,7 +181,7 @@ public final class ClientApply {
         }
         if (r.changed > 0) {
             Files.write(file, r.lines, StandardCharsets.UTF_8);
-            mc.options.load();
+            loadOptions(mc);
             report.add("options: " + r.changed + " changed");
         }
         return r.changed;

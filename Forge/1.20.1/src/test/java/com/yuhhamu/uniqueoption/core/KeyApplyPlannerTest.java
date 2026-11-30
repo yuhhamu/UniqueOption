@@ -109,6 +109,29 @@ class KeyApplyPlannerTest {
     }
 
     @Test
+    void perKeyPriorityOverridesModPriority() {
+        Profile p = new Profile();
+        p.mods.put("minecraft", disabled());
+        ModSettings jei = new ModSettings();
+        jei.priority = 10;
+        jei.keyPriorities.put("key.jei.showRecipe", 95);
+        ModSettings example = new ModSettings();
+        example.priority = 90;
+        p.mods.put("jei", jei);
+        p.mods.put("example", example);
+        p.keybinds.add(entry("key.jei.showRecipe", "jei", k("key.keyboard.r"), k("key.keyboard.g")));
+        p.keybinds.add(entry("key.example.action", "example", k("key.keyboard.r"), k("key.keyboard.h")));
+        List<InstalledKey> installed = Arrays.asList(
+                ik("key.jei.showRecipe", "key.categories.jei", k("key.keyboard.u"), "UNIVERSAL"),
+                ik("key.example.action", "key.categories.example", k("key.keyboard.x"), "UNIVERSAL"));
+        List<Assignment> plan = KeyApplyPlanner.plan(p, "1.20.1", installed, MODS, FORGE, false);
+        assertEquals(k("key.keyboard.r"), find(plan, "key.jei.showRecipe").result);
+        assertEquals(k("key.keyboard.h"), find(plan, "key.example.action").result);
+        assertEquals(95, jei.priorityOf("key.jei.showRecipe"));
+        assertEquals(10, jei.priorityOf("key.jei.other"));
+    }
+
+    @Test
     void differentContextsDoNotConflict() {
         Profile p = new Profile();
         p.mods.put("minecraft", disabled());
