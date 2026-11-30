@@ -4,11 +4,14 @@ import com.yuhhamu.uniqueoption.core.ProfileDiff;
 import com.yuhhamu.uniqueoption.forge.ClientApply;
 import com.yuhhamu.uniqueoption.forge.ProfileActions;
 import com.yuhhamu.uniqueoption.forge.ProfileStore;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.yuhhamu.uniqueoption.core.KeyCombo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
 import java.io.IOException;
@@ -116,7 +119,9 @@ public class DiffScreen extends Screen {
             ProfileDiff.Item item = items.get(i);
             String kind = Component.translatable(item.key ? "uniqueoption.diff.key" : "uniqueoption.diff.option")
                     .getString();
-            String text = kind + " " + item.name + "  " + item.current + " -> " + item.target;
+            String text = item.key
+                    ? kind + " " + I18n.get(item.name) + "  " + comboText(item.currentCombo) + " -> " + comboText(item.targetCombo)
+                    : kind + " " + optionName(item.name) + "  " + optionValue(item.current) + " -> " + optionValue(item.target);
             g.drawString(this.font, this.font.plainSubstrByWidth(text, 320), left, y, item.key ? 0xFFD27F : 0xFFFFFF);
             y += 12;
         }
@@ -131,5 +136,43 @@ public class DiffScreen extends Screen {
     @Override
     public void onClose() {
         Minecraft.getInstance().setScreen(parent);
+    }
+
+    private static String optionName(String key) {
+        String[] tries = {"options." + key, key.replace('_', '.')};
+        for (String t : tries) {
+            if (I18n.exists(t)) {
+                return I18n.get(t);
+            }
+        }
+        return key;
+    }
+
+    private static String optionValue(String v) {
+        if ("true".equals(v)) {
+            return I18n.get("options.on");
+        }
+        if ("false".equals(v)) {
+            return I18n.get("options.off");
+        }
+        return v;
+    }
+
+    private static String comboText(KeyCombo c) {
+        if (c == null || c.isUnbound()) {
+            return "-";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (String m : c.mods()) {
+            String k = "forge.controlsgui." + m.toLowerCase(java.util.Locale.ROOT);
+            sb.append(I18n.exists(k) ? I18n.get(k) : m).append('+');
+        }
+        String name;
+        try {
+            name = InputConstants.getKey(c.key()).getDisplayName().getString();
+        } catch (RuntimeException e) {
+            name = c.key();
+        }
+        return sb.append(name).toString();
     }
 }

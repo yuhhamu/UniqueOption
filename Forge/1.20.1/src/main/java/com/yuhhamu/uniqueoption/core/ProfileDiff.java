@@ -15,12 +15,21 @@ public final class ProfileDiff {
         public final String name;
         public final String current;
         public final String target;
+        /** キーの項目のときだけ入る。画面側で表示用の名前へ直すために持つ。 */
+        public final KeyCombo currentCombo;
+        public final KeyCombo targetCombo;
 
         Item(boolean key, String name, String current, String target) {
+            this(key, name, current, target, null, null);
+        }
+
+        Item(boolean key, String name, String current, String target, KeyCombo currentCombo, KeyCombo targetCombo) {
             this.key = key;
             this.name = name;
             this.current = current;
             this.target = target;
+            this.currentCombo = currentCombo;
+            this.targetCombo = targetCombo;
         }
     }
 
@@ -41,7 +50,7 @@ public final class ProfileDiff {
         }
         for (Assignment a : KeyApplyPlanner.plan(profile, mcVersion, installed, loadedMods, policy, false)) {
             if (a.changed()) {
-                items.add(new Item(true, a.key.name, show(a.key.current), show(a.result)));
+                items.add(new Item(true, a.key.name, show(a.key.current), show(a.result), a.key.current, a.result));
             }
         }
         return items;
