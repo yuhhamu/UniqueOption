@@ -28,7 +28,7 @@ public final class OptionsButton {
                     b -> screen.getMinecraft().setScreen(new UniqueOptionScreen(screen)))
                     .bounds(6, 6, 100, 20).build());
         }
-        if (event.getScreen() instanceof KeyBindsScreen screen && !(screen instanceof ModKeysScreen) && EditSession.active()) {
+        if (event.getScreen() instanceof KeyBindsScreen screen && !(screen instanceof ModKeysScreen) && !ControllingCompat.isModKeysScreen(screen) && EditSession.active()) {
             event.addListener(Button.builder(Component.translatable("uniqueoption.mods.open"),
                     b -> screen.getMinecraft().setScreen(new ModSettingsScreen(screen)))
                     .bounds(screen.width - 106, 0, 100, 20).build());

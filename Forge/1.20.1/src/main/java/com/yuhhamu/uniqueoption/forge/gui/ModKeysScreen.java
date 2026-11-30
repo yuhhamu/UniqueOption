@@ -35,6 +35,10 @@ public class ModKeysScreen extends KeyBindsScreen {
         this.mod = mod;
     }
 
+    String mod() {
+        return mod;
+    }
+
     ModSettings settings() {
         ModSettings s = EditSession.mods().get(mod);
         if (s == null) {
