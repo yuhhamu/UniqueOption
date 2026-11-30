@@ -34,5 +34,8 @@
   "uniqueoption.edit.exit.title": "Save changes to %s?",
   "uniqueoption.edit.discard": "Discard",
   "uniqueoption.edit.continue": "Keep editing",
-  "uniqueoption.diff.save": "Save to profile"
+  "uniqueoption.diff.save": "Save to profile",
+  "uniqueoption.rename": "Rename",
+  "uniqueoption.rename.title": "Rename profile",
+  "uniqueoption.cancel": "Cancel"
 }

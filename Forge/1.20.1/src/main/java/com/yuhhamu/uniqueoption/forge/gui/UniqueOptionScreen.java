@@ -68,7 +68,7 @@ public class UniqueOptionScreen extends Screen {
         page = Math.max(0, Math.min(page, pageCount() - 1));
         int center = this.width / 2;
         int left = center - 100;
-        int rowLeft = center - 90;
+        int rowLeft = center - 101;
         int y = 38;
         int from = page * MAX_ROWS;
         int to = Math.min(profiles.size(), from + MAX_ROWS);
@@ -76,11 +76,12 @@ public class UniqueOptionScreen extends Screen {
             final String id = profiles.get(i);
             boolean isApplied = id.equals(applied);
             StringWidget name = new StringWidget(rowLeft, y, 110, 20,
-                    Component.literal(isApplied ? "> " + id : id).withStyle(isApplied ? ChatFormatting.GREEN : ChatFormatting.WHITE),
+                    Component.literal(isApplied ? "> " + ProfileStore.displayName(id) : ProfileStore.displayName(id)).withStyle(isApplied ? ChatFormatting.GREEN : ChatFormatting.WHITE),
                     this.font);
             name.alignLeft();
             addRenderableWidget(name);
             int x = rowLeft + 114;
+            x = rowButton(x, y, "uniqueoption.rename", IconButton.TEXT, 0xFFFFFF, () -> openRename(id));
             x = rowButton(x, y, "uniqueoption.edit", IconButton.PENCIL, 0xFFFFFF, () -> openEdit(id));
             x = rowButton(x, y, "uniqueoption.apply", IconButton.CHECK, 0x55FF55, () -> openDiff(id));
             rowButton(x, y, "uniqueoption.delete", IconButton.TRASH, 0xFF5555, () -> confirmDelete(id));
@@ -126,6 +127,10 @@ public class UniqueOptionScreen extends Screen {
         message = text;
     }
 
+    private void openRename(String id) {
+        Minecraft.getInstance().setScreen(new RenameScreen(this, id));
+    }
+
     private void openDiff(String id) {
         Minecraft.getInstance().setScreen(new DiffScreen(this, id));
     }
@@ -153,7 +158,7 @@ public class UniqueOptionScreen extends Screen {
             }
             mc.setScreen(new UniqueOptionScreen(parent, null));
         }, Component.translatable("uniqueoption.delete.title"),
-                Component.translatable("uniqueoption.delete.message", id)));
+                Component.translatable("uniqueoption.delete.message", ProfileStore.displayName(id))));
     }
 
     private void confirmReset() {

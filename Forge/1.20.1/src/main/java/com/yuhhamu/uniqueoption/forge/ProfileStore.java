@@ -49,6 +49,19 @@ public final class ProfileStore {
         ProfileIO.write(profile, file(id));
     }
 
+    /** 画面に出す名前。名前が無いときはidのまま。 */
+    public static String displayName(String id) {
+        try {
+            Profile p = read(id);
+            if (p != null && p.name != null && !p.name.trim().isEmpty()) {
+                return p.name;
+            }
+        } catch (IOException | RuntimeException ignored) {
+            // 読めないときはidを出す
+        }
+        return id;
+    }
+
     public static void delete(String id) throws IOException {
         Files.deleteIfExists(file(id));
     }

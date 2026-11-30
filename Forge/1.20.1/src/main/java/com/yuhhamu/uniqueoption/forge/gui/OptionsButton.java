@@ -1,6 +1,7 @@
 package com.yuhhamu.uniqueoption.forge.gui;
 
 import com.yuhhamu.uniqueoption.forge.EditSession;
+import com.yuhhamu.uniqueoption.forge.ProfileStore;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.OptionsScreen;
@@ -16,7 +17,7 @@ public final class OptionsButton {
     public static void onScreenRender(ScreenEvent.Render.Post event) {
         if (EditSession.active() && !(event.getScreen() instanceof EditScreen)) {
             event.getGuiGraphics().drawString(Minecraft.getInstance().font,
-                    Component.translatable("uniqueoption.edit.title", EditSession.profileId()), 6, 8, 0xFFD27F);
+                    Component.translatable("uniqueoption.edit.title", ProfileStore.displayName(EditSession.profileId())), 6, 8, 0xFFD27F);
         }
     }
 

@@ -3,6 +3,7 @@ package com.yuhhamu.uniqueoption.forge.gui;
 import com.yuhhamu.uniqueoption.core.ProfileDiff;
 import com.yuhhamu.uniqueoption.forge.ClientApply;
 import com.yuhhamu.uniqueoption.forge.ProfileActions;
+import com.yuhhamu.uniqueoption.forge.ProfileStore;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -25,7 +26,7 @@ public class DiffScreen extends Screen {
     private Component message;
 
     DiffScreen(Screen parent, String profileId) {
-        super(Component.translatable("uniqueoption.diff.title", profileId));
+        super(Component.translatable("uniqueoption.diff.title", ProfileStore.displayName(profileId)));
         this.parent = parent;
         this.profileId = profileId;
     }

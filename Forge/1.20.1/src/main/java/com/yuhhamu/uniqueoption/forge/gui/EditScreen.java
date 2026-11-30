@@ -1,6 +1,7 @@
 package com.yuhhamu.uniqueoption.forge.gui;
 
 import com.yuhhamu.uniqueoption.forge.EditSession;
+import com.yuhhamu.uniqueoption.forge.ProfileStore;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -19,7 +20,7 @@ public class EditScreen extends Screen {
     private final String profileId;
 
     EditScreen(UniqueOptionScreen list, String profileId) {
-        super(Component.translatable("uniqueoption.edit.exit.title", profileId));
+        super(Component.translatable("uniqueoption.edit.exit.title", ProfileStore.displayName(profileId)));
         this.list = list;
         this.profileId = profileId;
     }

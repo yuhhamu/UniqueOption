@@ -34,5 +34,8 @@
   "uniqueoption.edit.exit.title": "%s への変更を保存しますか",
   "uniqueoption.edit.discard": "破棄",
   "uniqueoption.edit.continue": "編集を続ける",
-  "uniqueoption.diff.save": "プロファイルへ反映"
+  "uniqueoption.diff.save": "プロファイルへ反映",
+  "uniqueoption.rename": "名前変更",
+  "uniqueoption.rename.title": "プロファイル名を変更",
+  "uniqueoption.cancel": "キャンセル"
 }
