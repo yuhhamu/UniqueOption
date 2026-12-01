@@ -11,7 +11,6 @@ import net.minecraft.network.chat.Component;
 
 import java.io.IOException;
 
-/** プロファイル名の変更。空にすると、idの名前に戻す。 */
 public class RenameScreen extends Screen {
     private final UniqueOptionScreen list;
     private final String profileId;

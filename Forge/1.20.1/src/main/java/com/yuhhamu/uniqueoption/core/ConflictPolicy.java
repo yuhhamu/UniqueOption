@@ -2,16 +2,11 @@ package com.yuhhamu.uniqueoption.core;
 
 import java.util.List;
 
-/** ローダーごとのキー競合の考え方。 */
 public interface ConflictPolicy {
-
-    /** そのローダーで使えるキーか。修飾キー非対応のローダーでは、修飾キー付きを使えない。 */
     boolean supports(KeyCombo combo);
 
-    /** comboを、contextのキーとして置いたとき、すでに使われているキーと競合するか。 */
     boolean conflicts(KeyCombo combo, String context, List<Occupied> occupied);
 
-    /** すでに使われているキーと、そのコンテキスト。 */
     final class Occupied {
         public final KeyCombo combo;
         public final String context;
@@ -22,10 +17,6 @@ public interface ConflictPolicy {
         }
     }
 
-    /**
-     * Forge/NeoForge: キー競合コンテキストと修飾キーを見る。修飾キーは1つまで。
-     * UNIVERSALは、すべてのコンテキストと競合する。ほかは、同じコンテキストどうしだけ競合する。
-     */
     final class Forge implements ConflictPolicy {
         public static final String UNIVERSAL = "UNIVERSAL";
 
@@ -49,7 +40,6 @@ public interface ConflictPolicy {
         }
     }
 
-    /** Fabric/Quilt/バニラ: 修飾キーもコンテキストも無く、同じキーなら競合する。 */
     final class Plain implements ConflictPolicy {
         @Override
         public boolean supports(KeyCombo combo) {

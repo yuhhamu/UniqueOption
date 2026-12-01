@@ -9,7 +9,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.controls.KeyBindsScreen;
 import net.minecraft.network.chat.Component;
 
-/** 編集の入口。キー割り当てか、そのほかの設定かを選ぶ。どちらも、ゲーム本来の画面をそのまま開く。 */
 public class EditMenuScreen extends Screen {
     private final UniqueOptionScreen list;
     private final String profileId;
@@ -36,7 +35,6 @@ public class EditMenuScreen extends Screen {
                 .bounds(left, y + 56, 200, 20).build());
     }
 
-    /** 完了。保存するかどうかの確認へ進む。 */
     @Override
     public void onClose() {
         Minecraft.getInstance().setScreen(new EditScreen(list, profileId, this));

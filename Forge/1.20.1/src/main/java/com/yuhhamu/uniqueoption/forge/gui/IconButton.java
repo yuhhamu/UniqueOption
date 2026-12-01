@@ -6,12 +6,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 
-/**
- * 文字のかわりに小さな絵を描くボタン。絵文字はゲームの標準フォントで出ないため、ドットで描く。
- * マウスを乗せると名前が出る。
- */
 final class IconButton extends Button {
-    /** 鉛筆。 */
     static final String[] PENCIL = {
             ".......#.",
             "......###",
@@ -22,7 +17,7 @@ final class IconButton extends Button {
             ".###.....",
             ".##......",
             "#........"};
-    /** 文字(名前変更)。 */
+
     static final String[] TEXT = {
             "#########",
             "#########",
@@ -33,7 +28,7 @@ final class IconButton extends Button {
             "...###...",
             "...###...",
             "........."};
-    /** チェック。 */
+
     static final String[] CHECK = {
             ".........",
             "......###",
@@ -44,7 +39,7 @@ final class IconButton extends Button {
             "..###....",
             "...#.....",
             "........."};
-    /** ゴミ箱。 */
+
     static final String[] TRASH = {
             "...###...",
             "#########",
@@ -56,7 +51,6 @@ final class IconButton extends Button {
             ".#######.",
             "........."};
 
-    /** リセット(戻す矢印)。 */
     static final String[] RESET = {
             "..#######",
             ".#.....##",
@@ -68,7 +62,6 @@ final class IconButton extends Button {
             ".#.....#.",
             "..#####.."};
 
-    /** 星(起動時に適用)。 */
     static final String[] STAR = {
             "....#....",
             "....#....",
@@ -79,7 +72,7 @@ final class IconButton extends Button {
             "..##.##..",
             ".##...##.",
             ".#.....#."};
-    /** 書き出し(トレイから上へ出る矢印)。 */
+
     static final String[] EXPORT = {
             "....#....",
             "...###...",

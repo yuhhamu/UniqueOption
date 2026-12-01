@@ -10,16 +10,15 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/** インスタンスごとの適用状態。 */
 public final class AppliedState {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public int schema = 1;
     public String profileId;
-    /** 最後に適用したプロファイル。画面で、適用中として示す。 */
+
     public String appliedProfileId;
     public String firstLaunch = "applied";
-    /** 見たことがあるキー。nullは、この項目が無い古い形式。 */
+
     public List<String> seenKeymappings;
     public List<String> seenMods;
 

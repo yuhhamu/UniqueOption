@@ -18,7 +18,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** プロファイルを適用したときに変わる項目を一覧にする画面。そのまま適用もできる。 */
 public class DiffScreen extends Screen {
     private static final int MAX_ROWS = 10;
     private final Screen parent;

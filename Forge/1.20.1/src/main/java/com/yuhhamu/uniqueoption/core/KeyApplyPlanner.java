@@ -6,12 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
-/**
- * プロファイルと、いま登録されているキーから、どのキーをどう割り当てるかを決める。
- * 同じ入力からは、常に同じ結果になる。Minecraftには依存しない。
- */
 public final class KeyApplyPlanner {
-
     private KeyApplyPlanner() {
     }
 
@@ -29,12 +24,6 @@ public final class KeyApplyPlanner {
         }
     }
 
-    /**
-     * @param mcVersion        いまのMinecraftの版
-     * @param loadedMods       導入済みModのid
-     * @param ignoreUnmanaged  trueなら、プロファイルに無いModのキーを競合判定に含めない
-     * @return プロファイルで決まっているキーだけの割り当て。優先順に並ぶ
-     */
     public static List<Assignment> plan(Profile profile, String mcVersion, List<InstalledKey> installed,
                                         Set<String> loadedMods, ConflictPolicy policy, boolean ignoreUnmanaged) {
         List<Target> targets = new ArrayList<Target>();
@@ -87,7 +76,6 @@ public final class KeyApplyPlanner {
                 KeyCombo c = candidates.get(i);
                 if (c.isUnbound()) {
                     if (i == 0) {
-                        // 本キーが明示的に未割り当てなら、予備キーは試さない。
                         assigned = new Assignment(t.key, KeyCombo.UNBOUND, 0);
                         break;
                     }
@@ -107,7 +95,6 @@ public final class KeyApplyPlanner {
         return result;
     }
 
-    /** (Mod, キーID)に合うエントリを選ぶ。版指定つきの項目は、共通の項目より優先する。 */
     private static KeyEntry select(Profile profile, String mod, String canonicalId, String mcVersion,
                                    ModSettings ms, int[] orderOut) {
         KeyEntry versioned = null;

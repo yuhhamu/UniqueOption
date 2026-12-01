@@ -2,7 +2,6 @@ package com.yuhhamu.uniqueoption.forge.gui;
 
 import net.minecraft.client.gui.Font;
 
-/** 画面の幅に収まらない名前を、末尾を「...」にして縮める。 */
 final class Fit {
     private Fit() {
     }

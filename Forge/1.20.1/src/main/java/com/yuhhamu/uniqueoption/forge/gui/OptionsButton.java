@@ -9,7 +9,6 @@ import net.minecraft.client.gui.screens.controls.KeyBindsScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.event.ScreenEvent;
 
-/** 設定画面の左上にUnique Optionの画面を開くボタンを足す。 */
 public final class OptionsButton {
     private OptionsButton() {
     }
@@ -17,7 +16,6 @@ public final class OptionsButton {
     private static String labelId;
     private static String labelName;
 
-    /** 編集中は、どの画面にも、編集しているプロファイルを左上に出す。名前は、編集が変わったときだけ読む。 */
     public static void onScreenRender(ScreenEvent.Render.Post event) {
         if (EditSession.active() && !(event.getScreen() instanceof EditScreen)) {
             String id = EditSession.profileId();
@@ -26,7 +24,7 @@ public final class OptionsButton {
                 labelName = ProfileStore.displayName(id);
             }
             net.minecraft.client.gui.Font font = Minecraft.getInstance().font;
-            // 右上のMod設定ボタンと、中央の画面の題にかからない幅に収める
+
             int room = Math.min(event.getScreen().width - 116, event.getScreen().width / 2 - 30);
             int suffix = font.width(Component.translatable("uniqueoption.edit.title", ""));
             String name = Fit.text(font, labelName, Math.max(24, room - suffix - 6));

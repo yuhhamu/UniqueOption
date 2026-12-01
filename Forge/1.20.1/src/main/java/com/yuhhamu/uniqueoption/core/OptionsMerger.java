@@ -8,9 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** options.txtの行へ、プロファイルの項目を項目単位でマージする。キーバインドは扱わない。 */
 public final class OptionsMerger {
-    /** 環境に固有で、持ち回らない項目。 */
     private static final Set<String> NEVER = new HashSet<String>(Arrays.asList(
             "version", "lastServer", "fullscreen", "fullscreenResolution", "soundDevice",
             "resourcePacks", "incompatibleResourcePacks", "overrideWidth", "overrideHeight",
@@ -23,7 +21,7 @@ public final class OptionsMerger {
     public static final class Result {
         public final List<String> lines;
         public final int changed;
-        /** 値の形式が合わず、適用しなかった項目。「項目名 理由」の形。 */
+
         public final List<String> rejected;
 
         Result(List<String> lines, int changed, List<String> rejected) {
@@ -33,7 +31,6 @@ public final class OptionsMerger {
         }
     }
 
-    /** 持ち回りの対象にできる項目か。キーバインドと環境固有の項目は対象外。 */
     public static boolean isManaged(String key) {
         return key != null && !key.isEmpty() && !key.startsWith("key_") && !NEVER.contains(key);
     }

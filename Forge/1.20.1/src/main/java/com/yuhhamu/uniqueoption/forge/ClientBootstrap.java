@@ -5,10 +5,6 @@ import com.yuhhamu.uniqueoption.forge.gui.OptionsButton;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 
-/**
- * クライアントの起動後、最初のtickで1回だけキーを適用する。
- * このときには、すべてのModがキーを登録し終え、options.txtも読み込み済みになっている。
- */
 public final class ClientBootstrap {
     private static boolean done;
 

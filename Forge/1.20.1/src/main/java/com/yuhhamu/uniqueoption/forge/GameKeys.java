@@ -16,7 +16,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** 起動中のゲームから、キーと導入済みModの情報を読み取る。 */
 public final class GameKeys {
     private GameKeys() {
     }

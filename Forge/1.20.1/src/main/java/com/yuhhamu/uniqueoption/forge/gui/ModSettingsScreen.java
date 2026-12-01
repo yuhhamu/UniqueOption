@@ -19,7 +19,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
-/** 編集中のプロファイルについて、操作キーを持つModごとに、有効・優先度・版をまたぐ共有を決める。 */
 public class ModSettingsScreen extends Screen {
     private static final int ROW_HEIGHT = 22;
     private static final int TOP = 44;

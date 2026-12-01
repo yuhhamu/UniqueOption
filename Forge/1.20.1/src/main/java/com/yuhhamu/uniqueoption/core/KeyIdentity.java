@@ -4,7 +4,6 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
-/** キー名とカテゴリから、そのキーを登録したModを判定する。 */
 public final class KeyIdentity {
     public static final String VANILLA = "minecraft";
     public static final String UNKNOWN_MOD = "unknown";
@@ -16,10 +15,6 @@ public final class KeyIdentity {
     private KeyIdentity() {
     }
 
-    /**
-     * 判定の順序。1) キー名が key.&lt;modid&gt;.… でmodidが導入済みならそのMod。
-     * 2) カテゴリがバニラならminecraft。3) カテゴリ名にmodidが含まれていればそのMod。4) 不明。
-     */
     public static String modOf(String keyName, String category, Set<String> loadedMods) {
         String[] parts = keyName == null ? new String[0] : keyName.split("\\.");
         if (parts.length >= 3 && "key".equals(parts[0]) && loadedMods.contains(parts[1])

@@ -3,7 +3,6 @@ package com.yuhhamu.uniqueoption.forge;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-/** プロファイルを置く専用フォルダの場所。 */
 public final class StorageDirs {
     public static final String PROPERTY = "uniqueoption.dir";
     private static final String FOLDER = "uniqueoption";
@@ -11,7 +10,6 @@ public final class StorageDirs {
     private StorageDirs() {
     }
 
-    /** システムプロパティ、環境変数、公式の.minecraftの順に決める。 */
     public static Path globalDir() {
         String override = System.getProperty(PROPERTY);
         if (override == null || override.isEmpty()) {

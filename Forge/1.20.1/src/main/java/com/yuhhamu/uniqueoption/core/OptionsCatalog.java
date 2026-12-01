@@ -6,10 +6,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * options.txtの項目ごとの値の形式とグループ。Minecraft 1.20.1の保存形式に合わせている。
- * 知らない項目(Modが足したものなど)は、形式を問わず通す。
- */
 public final class OptionsCatalog {
     public enum Kind { BOOL, INT, UNIT, FOV, DECIMAL, QUOTED, RAW }
 
@@ -85,7 +81,6 @@ public final class OptionsCatalog {
         return Kind.RAW;
     }
 
-    /** 項目のグループ。画面の絞り込みに使う。 */
     public static String groupOf(String key) {
         if (key.startsWith("soundCategory_") || SOUND.contains(key)) {
             return "sound";
@@ -108,10 +103,6 @@ public final class OptionsCatalog {
         return "other";
     }
 
-    /**
-     * 値の形式を確かめる。問題が無ければnull、あれば理由("type"か"range")を返す。
-     * fovは1.20.1では-1から1に正規化して保存する。0.75は視野角100にあたる。
-     */
     public static String check(String key, String value) {
         if (value == null) {
             return "type";

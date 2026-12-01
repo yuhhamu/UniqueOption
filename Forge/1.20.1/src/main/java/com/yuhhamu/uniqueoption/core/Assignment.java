@@ -1,6 +1,5 @@
 package com.yuhhamu.uniqueoption.core;
 
-/** 競合解決の結果1件。indexは、0が本キー、1以降が予備キー、-1が未割り当て。 */
 public final class Assignment {
     public final InstalledKey key;
     public final KeyCombo result;

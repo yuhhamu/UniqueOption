@@ -1,25 +1,25 @@
 # Changelog
 
-## 0.1.0-alpha.1
+このプロジェクトの変更点は [Keep a Changelog](https://keepachangelog.com/ja/1.0.0/) 形式で記録し、
+[Semantic Versioning](https://semver.org/lang/ja/) に従う。
 
-First public alpha. Forge 1.20.1.
+## [Unreleased]
 
-- Save your options and keybinds as profiles. Rename, edit, apply and delete them.
-- Mark one profile as the default with the star. It is applied on first launch.
-- Keybinds with backup keys, per-mod priorities, and conflict resolution.
-- Difference screen before applying, with a tick for each item.
-- Export profiles to the clipboard and import them from the clipboard.
-- Options file backup before every apply, with undo.
-- Profile files saved by this version will keep working in later versions.
+### Added
 
-## 0.1.0-alpha.1(日本語)
+### Changed
 
-最初の公開alpha版です。Forge 1.20.1用です。
+### Fixed
 
-- 設定とキーバインドをプロファイルとして保存し、名前変更・編集・適用・削除ができます。
-- 星で1つのプロファイルを既定にでき、初回起動時に適用されます。
-- 予備キーつきのキーバインド、Modごとの優先順位、競合の解決。
-- 適用前の差分画面と、項目ごとのチェック。
-- プロファイルのクリップボードへの書き出しと、クリップボードからの取り込み。
-- 適用前のoptions.txtのバックアップと、元に戻す機能。
-- この版で保存したプロファイルは、以後の版でも使えます。
+## [0.1.0] - 2026-12-01
+
+### Added
+
+- 現在の設定とキーバインドを、プロファイルとして保存できるようになりました。名前の変更、編集、削除ができます。
+- 星で選んだ既定のプロファイルが、ゲームの起動時に適用されます。
+- キーごとに予備のキーを持てます。本キーが他のModと競合したら、次の予備キーが使われます。
+- Modごとの優先順位を決められます。
+- あとからModを足したときは、新しいキーだけが適用されます。
+- 適用の前に差分画面で、項目ごとにチェックを外せます。現在の設定をプロファイルへ書き戻すこともできます。
+- プロファイルを、クリップボードへコピーして、別のPCへ貼り付けて取り込めます。
+- Controlling が入っているときは、キーの編集画面で検索と並べ替えが使えます。

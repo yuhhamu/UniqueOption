@@ -7,10 +7,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.TreeSet;
 
-/**
- * 版に依存しないキーの正規形。キー名(1.13以降の文字列名)と修飾キーの集合。
- * Minecraftに依存しない。Gsonで読み書きするため、フィールドは非finalにしている。
- */
 public final class KeyCombo {
     public static final String UNKNOWN = "key.keyboard.unknown";
     public static final KeyCombo UNBOUND = new KeyCombo(UNKNOWN, Collections.<String>emptyList());
@@ -51,7 +47,6 @@ public final class KeyCombo {
         return key == null ? UNKNOWN : key;
     }
 
-    /** 大文字・名前順に正規化した修飾キー。 */
     public List<String> mods() {
         return normalize(mods);
     }

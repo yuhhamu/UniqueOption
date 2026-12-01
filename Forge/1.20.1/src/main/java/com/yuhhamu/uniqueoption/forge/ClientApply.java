@@ -27,19 +27,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-/**
- * 既定のプロファイルを適用する。
- * options.txtのキー以外の項目は、ファイルへマージしてから読み込み直す。
- * Forge 1.20.1ではModの読み込み前にOptionsが作られるため、ファイルだけを先に書き換えることはできない。
- * キーバインドは、全Modの登録が終わってから、未見のキーだけに適用する。
- */
 public final class ClientApply {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     private ClientApply() {
     }
 
-    /** 適用の結果。 */
     public static final class Outcome {
         public final boolean profileFound;
         public final int keys;
@@ -56,7 +49,6 @@ public final class ClientApply {
         return FMLPaths.GAMEDIR.get().resolve("config").resolve("uniqueoption").resolve("state.json");
     }
 
-    /** 起動後の最初のtickに1回だけ呼ばれる。初回と、新しいキーが増えたときに適用する。 */
     static void run() {
         try {
             Path state = statePath();
@@ -67,7 +59,6 @@ public final class ClientApply {
             if (st == null) {
                 seen = new ArrayList<String>();
             } else if (st.seenKeymappings == null) {
-                // 古い形式の状態は、今あるキーをすべて見たものとして扱う
                 seen = names(options);
             } else {
                 seen = st.seenKeymappings;
@@ -84,7 +75,6 @@ public final class ClientApply {
         }
     }
 
-    /** 最後に適用したプロファイルの名前。無ければnull。 */
     public static String appliedProfileId() {
         try {
             Path state = statePath();
@@ -94,13 +84,11 @@ public final class ClientApply {
         }
     }
 
-    /** 画面の今すぐ適用。見たかどうかにかかわらず、すべてを適用する。 */
     public static Outcome applyNow() {
         String defaultId = ProfileStore.defaultId();
         return defaultId == null ? new Outcome(false, 0, 0) : applyProfile(defaultId);
     }
 
-    /** 指定のプロファイルを、見たかどうかにかかわらずすべて適用する。 */
     public static Outcome applyProfile(String profileId) {
         try {
             return apply(profileId, new ArrayList<String>(), true);
@@ -110,7 +98,6 @@ public final class ClientApply {
         }
     }
 
-    /** プロファイルの内容を、状態ファイルや記録を変えずに、ゲームへ読み込む。編集の開始に使う。 */
     static void loadIntoGame(Profile profile) throws IOException {
         Minecraft mc = Minecraft.getInstance();
         List<String> report = new ArrayList<>();
@@ -144,7 +131,6 @@ public final class ClientApply {
         }
         int keyCount = applyKeys(options, profile, seen, report);
 
-        // 既定以外のプロファイルを適用したときは、起動時に使うプロファイルの記録を変えない
         AppliedState previous = Files.exists(statePath()) ? AppliedState.read(statePath()) : null;
         boolean isDefault = profileId.equals(ProfileStore.defaultId());
         AppliedState state = isDefault || previous == null ? new AppliedState() : previous;
@@ -164,7 +150,6 @@ public final class ClientApply {
         return new Outcome(true, keyCount, optionCount);
     }
 
-    /** options.txtを読み込み直す。言語が変わったときは、ゲーム本来の言語設定と同じ手順で読み込み直す。 */
     static void loadOptions(Minecraft mc) {
         String before = mc.options.languageCode;
         mc.options.load();

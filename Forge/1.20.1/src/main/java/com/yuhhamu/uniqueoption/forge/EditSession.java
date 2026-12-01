@@ -15,11 +15,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * プロファイルの編集。プロファイルの内容をゲームに一時的に読み込み、ゲーム本来の設定画面で変更してもらい、
- * 保存でその結果をプロファイルへ書き戻す。終わると、編集前の設定へ戻す。
- * 編集前のoptions.txtはバックアップを取り、途中でゲームが終わっても、次の起動で戻す。
- */
 public final class EditSession {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static String activeId;
@@ -36,7 +31,6 @@ public final class EditSession {
         return activeId;
     }
 
-    /** 編集中のModごとの設定。保存で、プロファイルへ書く。破棄すれば捨てる。 */
     public static Map<String, ModSettings> mods() {
         return mods;
     }
@@ -68,7 +62,6 @@ public final class EditSession {
         return mc.gameDirectory.toPath().resolve("options.txt");
     }
 
-    /** 編集を始める。いまの設定を控え、プロファイルをゲームへ読み込む。 */
     public static void begin(String id) throws IOException {
         Minecraft mc = Minecraft.getInstance();
         Profile profile = ProfileStore.read(id);
@@ -86,7 +79,6 @@ public final class EditSession {
         }
     }
 
-    /** ゲームの現在の設定を、編集中のプロファイルへ書き戻し、編集前の設定へ戻す。 */
     public static void save() throws IOException {
         String id = activeId;
         if (id == null) {
@@ -99,12 +91,10 @@ public final class EditSession {
         }
     }
 
-    /** 書き戻さずに、編集前の設定へ戻す。 */
     public static void cancel() throws IOException {
         restore();
     }
 
-    /** 前回の編集の途中でゲームが終わっていたら、編集前の設定へ戻す。 */
     public static void recoverLeftover() {
         try {
             if (activeId == null && Files.exists(backupFile())) {

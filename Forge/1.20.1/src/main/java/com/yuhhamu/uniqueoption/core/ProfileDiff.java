@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** プロファイルを適用したときに変わる項目の一覧。実際の適用と同じ計画から作る。 */
 public final class ProfileDiff {
     private ProfileDiff() {
     }
@@ -15,7 +14,7 @@ public final class ProfileDiff {
         public final String name;
         public final String current;
         public final String target;
-        /** キーの項目のときだけ入る。画面側で表示用の名前へ直すために持つ。 */
+
         public final KeyCombo currentCombo;
         public final KeyCombo targetCombo;
 
@@ -56,7 +55,6 @@ public final class ProfileDiff {
         return items;
     }
 
-    /** key.keyboard.g を g、修飾キー付きを CONTROL+g のように短く表す。 */
     public static String show(KeyCombo c) {
         if (c.isUnbound()) {
             return "-";

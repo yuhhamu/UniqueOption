@@ -19,7 +19,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** プロファイルの一覧。各行の右のボタンで、名前変更・編集・適用・削除を行う。多いときはスクロールする。 */
 public class UniqueOptionScreen extends Screen {
     private static final int ROW_BUTTON = 20;
     private static final int ROW_HEIGHT = 22;
@@ -233,7 +232,6 @@ public class UniqueOptionScreen extends Screen {
                 try {
                     ProfileStore.delete(id);
                 } catch (IOException ignored) {
-                    // 失敗しても一覧に残るだけで、再度試せる
                 }
             }
             mc.setScreen(new UniqueOptionScreen(parent, null));

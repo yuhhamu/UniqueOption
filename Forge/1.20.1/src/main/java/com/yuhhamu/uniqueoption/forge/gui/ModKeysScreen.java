@@ -21,10 +21,6 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * ゲーム本来のキー割り当て画面をそのまま使い、そのModのキーだけに絞って、右側にキーごとの優先度を足した画面。
- * キーの変更、既定に戻す、重複の表示、スクロールは、本来の画面と同じ。
- */
 public class ModKeysScreen extends KeyBindsScreen {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final String mod;
@@ -76,7 +72,6 @@ public class ModKeysScreen extends KeyBindsScreen {
         }
     }
 
-    /** 優先度の+と-は、一覧が先に押下を取らないよう、先に調べる。 */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (priorityList != null) {
@@ -98,7 +93,6 @@ public class ModKeysScreen extends KeyBindsScreen {
         }
     }
 
-    /** 本来のキー一覧から、そのModのキーだけを残し、右に優先度の操作を描く。 */
     private static final class ModKeyList extends KeyBindsList {
         private static final int CONTROLS_WIDTH = 68;
         private final ModKeysScreen owner;
@@ -129,7 +123,6 @@ public class ModKeysScreen extends KeyBindsScreen {
                     }
                 }
             } catch (ReflectiveOperationException | RuntimeException ignored) {
-                // 読めないキーは一覧から外す
             }
             return null;
         }

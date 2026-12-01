@@ -12,7 +12,6 @@ public class UniqueOptionMod {
     public static final String MOD_ID = "uniqueoption";
 
     public UniqueOptionMod() {
-        // クライアント専用。サーバーに入れても、サーバーに無くても、接続を妨げない。
         ModLoadingContext.get().registerExtensionPoint(IExtensionPoint.DisplayTest.class,
                 () -> new IExtensionPoint.DisplayTest(() -> IExtensionPoint.DisplayTest.IGNORESERVERONLY,
                         (remote, isServer) -> true));

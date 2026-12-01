@@ -8,7 +8,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** プロファイルのJSON読み書き。GsonはMinecraftが同梱するものを使う。 */
 public final class ProfileIO {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
@@ -35,7 +34,6 @@ public final class ProfileIO {
         return p;
     }
 
-    /** このバージョンより新しい形式のプロファイル。読み込まず、上書きもしない。 */
     public static final class UnsupportedSchemaException extends IllegalArgumentException {
         public final int schema;
 

@@ -10,10 +10,6 @@ import net.minecraft.network.chat.Component;
 
 import java.io.IOException;
 
-/**
- * 編集中にゲームの設定画面を閉じたときに出る確認。保存、破棄、編集を続けるを選ぶ。
- * ゲームの設定画面を開くときの戻り先として渡すため、設定画面の「完了」で、ここに来る。
- */
 public class EditScreen extends Screen {
     private final UniqueOptionScreen list;
     private final String profileId;

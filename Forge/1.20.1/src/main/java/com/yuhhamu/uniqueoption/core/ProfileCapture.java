@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** 現在の設定から、プロファイルを作る。既存のプロファイルがあれば、その上に重ねて更新する。 */
 public final class ProfileCapture {
     private ProfileCapture() {
     }
@@ -23,11 +22,6 @@ public final class ProfileCapture {
         }
     }
 
-    /**
-     * @param base         更新元。新規ならnull
-     * @param optionLines  options.txtの行
-     * @param installed    いま登録されているキー
-     */
     public static Result capture(Profile base, String id, String name, List<String> optionLines,
                                  List<InstalledKey> installed, Set<String> loadedMods, String mcVersion) {
         Profile p = new Profile();
@@ -98,7 +92,6 @@ public final class ProfileCapture {
         return new Result(p, keyCount, optionCount);
     }
 
-    /** 画面表示用に、options.txtの行を項目名と値の対応にする。 */
     public static Map<String, String> parse(List<String> lines) {
         Map<String, String> map = new LinkedHashMap<String, String>();
         for (String line : lines) {

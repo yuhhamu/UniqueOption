@@ -27,12 +27,6 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.Consumer;
 
-/**
- * Controllingがあるときの、Modごとのキー画面。
- * Controllingはキー割り当て画面を自分の画面に差し替えるので、その画面をそのまま使い、
- * そのModのキーだけに絞って、各行の右にキーごとの優先度を足す。
- * Controllingのクラスは、コンパイル時には参照せず、名前で読む(無ければ何もしない)。
- */
 public final class ControllingCompat {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String MOD_ID = "controlling";
@@ -74,7 +68,6 @@ public final class ControllingCompat {
         return ModList.get().isLoaded(MOD_ID);
     }
 
-    /** Controllingの画面を、Modごとのキー画面として開いているか。 */
     public static boolean isModKeysScreen(Screen screen) {
         return screen != null && SCREENS.containsKey(screen);
     }
@@ -116,7 +109,6 @@ public final class ControllingCompat {
         return getKey != null;
     }
 
-    /** ControllingがModごとのキー画面を差し替える前に、どのModの画面かを控える。 */
     private static void onOpening(ScreenEvent.Opening event) {
         if (ready() && event.getNewScreen() instanceof ModKeysScreen screen) {
             pending = screen.mod();
@@ -155,7 +147,6 @@ public final class ControllingCompat {
         return null;
     }
 
-    /** 行からキーを取り出す。見出しの行など、キーを持たない行はnull。 */
     private static KeyMapping keyOf(Object entry) {
         try {
             for (Field f : entry.getClass().getDeclaredFields()) {
@@ -165,7 +156,6 @@ public final class ControllingCompat {
                 }
             }
         } catch (ReflectiveOperationException | RuntimeException ignored) {
-            // 読めない行は一覧から外す
         }
         return null;
     }
@@ -224,7 +214,6 @@ public final class ControllingCompat {
         frame++;
     }
 
-    /** Controllingが1行を描くたびに呼ばれる。リセットの右に、優先度の − 値 + を描く。 */
     private static void onRow(Object event) {
         Screen screen = Minecraft.getInstance().screen;
         String mod = screen == null ? null : SCREENS.get(screen);
@@ -271,7 +260,6 @@ public final class ControllingCompat {
         }
     }
 
-    /** 優先度のボタンは、一覧の行の外にあって押下を受け取れないので、画面で先に判定する。 */
     private static void onClick(ScreenEvent.MouseButtonPressed.Pre event) {
         Screen screen = event.getScreen();
         if (!SCREENS.containsKey(screen) || !(screen instanceof KeyBindsScreen keys)) {

@@ -3,7 +3,6 @@ package com.yuhhamu.uniqueoption.core;
 import java.util.ArrayList;
 import java.util.List;
 
-/** プロファイル内の1つのキー設定。mcがあれば、そのMC版でだけ使う。 */
 public final class KeyEntry {
     public String id;
     public String mod;
@@ -23,7 +22,6 @@ public final class KeyEntry {
         }
     }
 
-    /** 本キーのあと、予備キーを登録順に並べた候補。 */
     public List<KeyCombo> candidates() {
         List<KeyCombo> list = new ArrayList<KeyCombo>();
         list.add(main == null ? KeyCombo.UNBOUND : main);
