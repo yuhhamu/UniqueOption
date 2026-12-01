@@ -60,5 +60,12 @@
   "uniqueoption.import.none": "Nothing to import in the clipboard",
   "uniqueoption.import.done": "Imported %s",
   "uniqueoption.import.newer": ", %s in a newer format skipped",
-  "uniqueoption.import.failed": ", %s could not be read"
+  "uniqueoption.import.failed": ", %s could not be read",
+  "uniqueoption.mods.subs": "Backups",
+  "uniqueoption.mods.subs.help": "Tried from the top when the main key overlaps another key",
+  "uniqueoption.subs.title": "%s backup keys",
+  "uniqueoption.subs.edit.title": "%s backup keys",
+  "uniqueoption.subs.none": "None",
+  "uniqueoption.subs.add": "Add",
+  "uniqueoption.subs.listening": "> Press a key <"
 }

@@ -60,5 +60,12 @@
   "uniqueoption.import.none": "クリップボードに取り込めるものがありません",
   "uniqueoption.import.done": "%s 個を取り込みました",
   "uniqueoption.import.newer": " 新しい形式 %s 個は取り込めません",
-  "uniqueoption.import.failed": " 読めなかったもの %s 個"
+  "uniqueoption.import.failed": " 読めなかったもの %s 個",
+  "uniqueoption.mods.subs": "予備キー",
+  "uniqueoption.mods.subs.help": "本キーが他のキーと重なったとき、上から順に試します",
+  "uniqueoption.subs.title": "%s の予備キー",
+  "uniqueoption.subs.edit.title": "%s の予備キー",
+  "uniqueoption.subs.none": "なし",
+  "uniqueoption.subs.add": "追加",
+  "uniqueoption.subs.listening": "> キーを押す <"
 }

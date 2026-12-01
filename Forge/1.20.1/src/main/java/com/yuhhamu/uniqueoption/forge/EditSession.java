@@ -1,7 +1,10 @@
 package com.yuhhamu.uniqueoption.forge;
 
 import com.mojang.logging.LogUtils;
+import com.yuhhamu.uniqueoption.core.KeyCombo;
+import com.yuhhamu.uniqueoption.core.KeyEntry;
 import com.yuhhamu.uniqueoption.core.ModSettings;
+import com.yuhhamu.uniqueoption.core.ProfileCapture;
 import com.yuhhamu.uniqueoption.core.Profile;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -11,6 +14,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +23,7 @@ public final class EditSession {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static String activeId;
     private static Map<String, ModSettings> mods = new LinkedHashMap<>();
+    private static Map<String, List<KeyCombo>> subs = new LinkedHashMap<>();
 
     private EditSession() {
     }
@@ -33,6 +38,38 @@ public final class EditSession {
 
     public static Map<String, ModSettings> mods() {
         return mods;
+    }
+
+    public static Map<String, List<KeyCombo>> subs() {
+        return subs;
+    }
+
+    public static List<KeyCombo> subsOf(String mod, String canonicalId) {
+        String key = ProfileCapture.subsKey(mod, canonicalId);
+        List<KeyCombo> list = subs.get(key);
+        if (list == null) {
+            list = new ArrayList<>();
+            subs.put(key, list);
+        }
+        return list;
+    }
+
+    private static Map<String, List<KeyCombo>> subsOf(Profile profile) {
+        Map<String, List<KeyCombo>> map = new LinkedHashMap<>();
+        String version = GameKeys.mcVersion();
+        for (int pass = 0; pass < 2; pass++) {
+            for (KeyEntry e : profile.keybinds) {
+                if (e == null || e.id == null || e.mod == null) {
+                    continue;
+                }
+                boolean versioned = e.mc != null;
+                if (versioned != (pass == 1) || (versioned && !e.mc.equals(version))) {
+                    continue;
+                }
+                map.put(ProfileCapture.subsKey(e.mod, e.id), new ArrayList<>(e.subs == null ? new ArrayList<KeyCombo>() : e.subs));
+            }
+        }
+        return map;
     }
 
     private static Map<String, ModSettings> copyOf(Map<String, ModSettings> source) {
@@ -71,6 +108,7 @@ public final class EditSession {
         Files.write(backupFile(), lines, StandardCharsets.UTF_8);
         activeId = id;
         mods = copyOf(profile.mods);
+        subs = subsOf(profile);
         try {
             ClientApply.loadIntoGame(profile);
         } catch (IOException | RuntimeException e) {
@@ -118,5 +156,6 @@ public final class EditSession {
         }
         activeId = null;
         mods = new LinkedHashMap<>();
+        subs = new LinkedHashMap<>();
     }
 }

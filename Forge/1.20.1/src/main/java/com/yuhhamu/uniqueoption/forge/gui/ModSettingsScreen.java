@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.fml.ModList;
@@ -89,6 +90,10 @@ public class ModSettingsScreen extends Screen {
             addRenderableWidget(Button.builder(Component.translatable("uniqueoption.mods.keys"),
                     b -> Minecraft.getInstance().setScreen(new ModKeysScreen(this, mod)))
                     .bounds(left + 214, y, 50, 20).build());
+            addRenderableWidget(Button.builder(Component.translatable("uniqueoption.mods.subs"),
+                    b -> Minecraft.getInstance().setScreen(new SubKeysScreen(this, mod)))
+                    .bounds(left + 268, y, 60, 20)
+                    .tooltip(Tooltip.create(Component.translatable("uniqueoption.mods.subs.help"))).build());
             y += ROW_HEIGHT;
         }
         addRenderableWidget(Button.builder(Component.translatable("uniqueoption.done"), b -> onClose())
@@ -116,7 +121,7 @@ public class ModSettingsScreen extends Screen {
         g.drawString(this.font, Component.translatable("uniqueoption.mods.col.enabled"), left + 104, 30, 0xA0A0A0);
                 g.drawString(this.font, Component.translatable("uniqueoption.mods.col.share"), left + 150, 30, 0xA0A0A0);
         if (maxScroll() > 0) {
-            int trackX = left + 270;
+            int trackX = left + 334;
             int trackHeight = visibleRows() * ROW_HEIGHT - 2;
             g.fill(trackX, TOP, trackX + 4, TOP + trackHeight, 0xFF303030);
             int thumb = Math.max(8, trackHeight * visibleRows() / mods.size());

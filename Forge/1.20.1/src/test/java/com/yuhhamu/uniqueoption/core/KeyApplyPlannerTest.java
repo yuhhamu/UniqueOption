@@ -161,6 +161,43 @@ class KeyApplyPlannerTest {
     }
 
     @Test
+    void captureWritesTheEditedBackupKeys() {
+        Profile base = new Profile();
+        base.keybinds.add(entry("key.jei.showRecipe", "jei", k("key.keyboard.r"), k("key.keyboard.t")));
+        List<InstalledKey> installed = Arrays.asList(
+                ik("key.jei.showRecipe", "key.categories.jei", k("key.keyboard.u"), "UNIVERSAL"),
+                ik("key.example.action", "key.categories.example", k("key.keyboard.x"), "UNIVERSAL"));
+        java.util.Map<String, List<KeyCombo>> subs = new java.util.HashMap<String, List<KeyCombo>>();
+        subs.put(ProfileCapture.subsKey("jei", "key.jei.showRecipe"),
+                Arrays.asList(k("key.keyboard.g"), k("key.keyboard.h", "CONTROL")));
+        ProfileCapture.Result r = ProfileCapture.capture(base, "p", null, Collections.<String>emptyList(),
+                installed, MODS, "1.20.1", subs);
+        KeyEntry jei = null;
+        KeyEntry example = null;
+        for (KeyEntry e : r.profile.keybinds) {
+            if (e.mod.equals("jei")) {
+                jei = e;
+            } else if (e.mod.equals("example")) {
+                example = e;
+            }
+        }
+        assertEquals(Arrays.asList(k("key.keyboard.g"), k("key.keyboard.h", "CONTROL")), jei.subs);
+        assertEquals(k("key.keyboard.u"), jei.main);
+        assertTrue(example.subs.isEmpty());
+    }
+
+    @Test
+    void captureKeepsBackupKeysWhenNothingIsOverridden() {
+        Profile base = new Profile();
+        base.keybinds.add(entry("key.jei.showRecipe", "jei", k("key.keyboard.r"), k("key.keyboard.t")));
+        List<InstalledKey> installed = Collections.singletonList(
+                ik("key.jei.showRecipe", "key.categories.jei", k("key.keyboard.u"), "UNIVERSAL"));
+        ProfileCapture.Result r = ProfileCapture.capture(base, "p", null, Collections.<String>emptyList(),
+                installed, MODS, "1.20.1");
+        assertEquals(Collections.singletonList(k("key.keyboard.t")), r.profile.keybinds.get(0).subs);
+    }
+
+    @Test
     void differentContextsDoNotConflict() {
         Profile p = new Profile();
         p.mods.put("minecraft", disabled());

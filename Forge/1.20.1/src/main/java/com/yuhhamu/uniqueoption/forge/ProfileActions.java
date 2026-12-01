@@ -1,6 +1,7 @@
 package com.yuhhamu.uniqueoption.forge;
 
 import com.yuhhamu.uniqueoption.core.ConflictPolicy;
+import com.yuhhamu.uniqueoption.core.KeyCombo;
 import com.yuhhamu.uniqueoption.core.ModSettings;
 import com.yuhhamu.uniqueoption.core.Profile;
 import com.yuhhamu.uniqueoption.core.ProfileCapture;
@@ -44,13 +45,17 @@ public final class ProfileActions {
     public static void updateFromCurrent(String id, Map<String, ModSettings> mods) throws IOException {
         Profile base = ProfileStore.read(id);
         base.mods = new LinkedHashMap<String, ModSettings>(mods);
-        save(id, base);
+        save(id, base, EditSession.subs());
     }
 
     private static void save(String id, Profile base) throws IOException {
+        save(id, base, null);
+    }
+
+    private static void save(String id, Profile base, Map<String, List<KeyCombo>> subs) throws IOException {
         Minecraft mc = Minecraft.getInstance();
         ProfileCapture.Result r = ProfileCapture.capture(base, id, null, optionLines(mc),
-                GameKeys.installed(mc.options), GameKeys.loadedMods(), GameKeys.mcVersion());
+                GameKeys.installed(mc.options), GameKeys.loadedMods(), GameKeys.mcVersion(), subs);
         ProfileStore.write(id, r.profile);
     }
 

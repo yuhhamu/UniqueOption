@@ -24,6 +24,16 @@ public final class ProfileCapture {
 
     public static Result capture(Profile base, String id, String name, List<String> optionLines,
                                  List<InstalledKey> installed, Set<String> loadedMods, String mcVersion) {
+        return capture(base, id, name, optionLines, installed, loadedMods, mcVersion, null);
+    }
+
+    public static String subsKey(String mod, String canonicalId) {
+        return mod + "|" + canonicalId;
+    }
+
+    public static Result capture(Profile base, String id, String name, List<String> optionLines,
+                                 List<InstalledKey> installed, Set<String> loadedMods, String mcVersion,
+                                 Map<String, List<KeyCombo>> subsOverride) {
         Profile p = new Profile();
         p.id = id;
         p.name = name != null ? name : (base != null && base.name != null ? base.name : id);
@@ -85,6 +95,12 @@ public final class ProfileCapture {
                 entries.add(target);
             } else {
                 target.main = ik.current;
+            }
+            if (subsOverride != null) {
+                List<KeyCombo> subs = subsOverride.get(subsKey(mod, canonical));
+                if (subs != null) {
+                    target.subs = new ArrayList<KeyCombo>(subs);
+                }
             }
             keyCount++;
         }
