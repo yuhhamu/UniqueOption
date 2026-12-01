@@ -10,14 +10,14 @@ Every new instance starts from scratch: the field of view, the GUI scale, the ke
 
 It is a personal settings mod. It does not ship defaults for a modpack. It applies the settings of the person playing.
 
-- **Profiles** — Save your current options and keybinds as a profile. Create, rename, duplicate and delete profiles, and copy them to the clipboard to paste into another machine's Unique Option.
-- **First launch** — In a new instance, your default profile is applied automatically, or you are asked first. You choose which.
+- **Profiles** — Save your current options and keybinds as a profile. Create, rename, edit and delete profiles, and copy them to the clipboard to paste into another machine's Unique Option.
+- **Default profile** — Mark one profile with the star. It is applied when the game starts, so a new instance begins with your settings. Click the star again to turn it off.
 - **Keybinds with backup keys** — Set keys the same way as in the normal controls screen. Each key can have backup keys. If the main key conflicts with another mod, the next backup key is tried. If every key conflicts, the key is left unbound.
 - **Your own priorities** — Each mod has its own priority, so the mods you care about get their keys first.
-- **New mods** — When a mod is added later, Unique Option asks whether to reapply everything or only the new keys. You can make this automatic.
+- **New mods** — Keys that were already applied once are left as you have them. When a mod is added later, only its new keys are applied.
 - **Review before applying** — Apply a profile to an existing instance at any time. A difference screen lists each item and lets you untick any of them. The same screen writes your current settings back into a profile.
-- **Backups** — Your options file is backed up before every apply, and undo restores the latest backup.
-- **Across versions** — Keys of the same mod with the same key ID share one setting across Minecraft versions. You can turn this off for any mod and map old key IDs to new ones.
+- **Safe editing** — Edit a profile in the normal controls and options screens. Cancel, and your current settings come back.
+- **Across versions** — Keys of the same mod with the same key ID share one setting across Minecraft versions. You can turn this off for any mod.
 - **Where your data lives** — Profiles are plain JSON files in a folder of their own inside `.minecraft`, outside any single instance. The folder is created if it does not exist. Nothing is sent over the network.
 
 Open the Unique Option screen from the button on the title screen or in the options screen.
@@ -30,7 +30,7 @@ Add Unique Option to your pack and your players stop redoing their settings ever
 
 - **Players keep their own keys.** Your pack can ship many mods with many default keys. Players who use Unique Option get their own layout, and keys that clash are resolved with their backup keys instead of being left in conflict.
 - **No setup on your side.** There is nothing to configure in your pack, no dependencies, and it is not needed on the server.
-- **Players stay in control.** They can apply their profile, decline it, or decide later. Nothing is sent over the network.
+- **Players stay in control.** They choose which profile is the default, and they can turn it off. Nothing is sent over the network.
 - **Your pack's defaults still work.** Players without a profile get your settings as they are.
 
 ## Requirements
@@ -79,14 +79,14 @@ Copyright (c) 2026 yuhhamu
 
 これは個人用の設定MODです。Modpack作者向けの既定値を配るものではなく、遊ぶ人の設定を適用します。
 
-- **プロファイル** — 現在の設定とキーバインドをプロファイルとして保存します。作成・名前の変更・複製・削除ができ、クリップボードにコピーして、別のPCのUnique Optionへ貼り付けて取り込めます。
-- **初回起動** — 新しいインスタンスでは、既定のプロファイルを自動で適用するか、先に確認します。どちらにするかは選べます。
+- **プロファイル** — 現在の設定とキーバインドをプロファイルとして保存します。作成・名前の変更・編集・削除ができ、クリップボードにコピーして、別のPCのUnique Optionへ貼り付けて取り込めます。
+- **既定のプロファイル** — 星で1つのプロファイルを選びます。ゲームの起動時に適用されるので、新しいインスタンスも最初からあなたの設定で始まります。もう一度星を押すと外れます。
 - **予備キーつきのキーバインド** — 通常の操作設定と同じやり方でキーを決めます。キーごとに予備のキーを持てます。本キーが他のModと競合したら、次の予備キーを試します。すべて競合したら、未割り当てにします。
 - **自分の優先順位** — Modごとに優先順位を決められるので、大事なModのキーから先に割り当てられます。
-- **新しいModの追加** — 後からModを足したときは、全体を再適用するか、新しいキーだけを適用するかを聞きます。自動にもできます。
+- **新しいModの追加** — 一度適用したキーは、そのまま残します。後からModを足したときは、新しいキーだけを適用します。
 - **適用前の確認** — 既存のインスタンスにも、いつでもプロファイルを適用できます。差分画面に項目が並び、不要な項目のチェックを外せます。同じ画面で、現在の設定をプロファイルへ書き戻せます。
-- **バックアップ** — 適用の前に必ずoptions.txtをバックアップします。元に戻すと、最新のバックアップに戻ります。
-- **バージョンをまたぐ共通化** — 同じModの同じキーIDは、Minecraftのバージョンをまたいで1つの設定を共有します。Modごとにオフにでき、古いキーIDと新しいキーIDを対応づけることもできます。
+- **安全な編集** — 通常の操作設定とオプションの画面で、プロファイルを編集します。取り消すと、現在の設定に戻ります。
+- **バージョンをまたぐ共通化** — 同じModの同じキーIDは、Minecraftのバージョンをまたいで1つの設定を共有します。Modごとにオフにできます。
 - **データの保存場所** — プロファイルは普通のJSONファイルで、`.minecraft`の中に作る専用のフォルダに保存します。特定のインスタンスの中ではありません。フォルダが無ければ自動で作ります。通信は一切しません。
 
 Unique Optionの画面は、タイトル画面と設定画面のボタンから開きます。
@@ -99,7 +99,7 @@ Unique Optionをパックに入れておくと、プレイヤーは別のパッ�
 
 - **プレイヤーは自分のキーで遊べます。** パックに多くのModと多くの既定キーが入っていても、Unique Optionを使うプレイヤーは自分のキー配置になります。キーが競合しても、予備キーで解決され、競合したまま残りません。
 - **作者側の設定は不要です。** パックの中で設定するものはなく、依存Modもなく、サーバーにも要りません。
-- **プレイヤーが選べます。** 自分のプロファイルを適用するか、適用しないか、あとで決めるかを選べます。通信は一切しません。
+- **プレイヤーが選べます。** どのプロファイルを既定にするかを選べ、外すこともできます。通信は一切しません。
 - **パックの既定値はそのまま動きます。** プロファイルを持たないプレイヤーには、作者の設定がそのまま適用されます。
 
 ## 必要なもの
