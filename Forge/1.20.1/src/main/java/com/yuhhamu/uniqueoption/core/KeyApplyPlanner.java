@@ -69,28 +69,39 @@ public final class KeyApplyPlanner {
         }
 
         List<Assignment> result = new ArrayList<Assignment>();
-        for (Target t : targets) {
-            List<KeyCombo> candidates = t.entry.candidates();
-            Assignment assigned = null;
-            for (int i = 0; i < candidates.size(); i++) {
-                KeyCombo c = candidates.get(i);
-                if (c.isUnbound()) {
-                    if (i == 0) {
-                        assigned = new Assignment(t.key, KeyCombo.UNBOUND, 0);
+        int start = 0;
+        while (start < targets.size()) {
+            int end = start;
+            while (end < targets.size() && targets.get(end).priority == targets.get(start).priority) {
+                end++;
+            }
+            List<ConflictPolicy.Occupied> added = new ArrayList<ConflictPolicy.Occupied>();
+            for (int n = start; n < end; n++) {
+                Target t = targets.get(n);
+                List<KeyCombo> candidates = t.entry.candidates();
+                Assignment assigned = null;
+                for (int i = 0; i < candidates.size(); i++) {
+                    KeyCombo c = candidates.get(i);
+                    if (c.isUnbound()) {
+                        if (i == 0) {
+                            assigned = new Assignment(t.key, KeyCombo.UNBOUND, 0);
+                            break;
+                        }
+                        continue;
+                    }
+                    if (!policy.supports(c)) {
+                        continue;
+                    }
+                    if (!policy.conflicts(c, t.key.context, occupied)) {
+                        added.add(new ConflictPolicy.Occupied(c, t.key.context));
+                        assigned = new Assignment(t.key, c, i);
                         break;
                     }
-                    continue;
                 }
-                if (!policy.supports(c)) {
-                    continue;
-                }
-                if (!policy.conflicts(c, t.key.context, occupied)) {
-                    occupied.add(new ConflictPolicy.Occupied(c, t.key.context));
-                    assigned = new Assignment(t.key, c, i);
-                    break;
-                }
+                result.add(assigned != null ? assigned : new Assignment(t.key, KeyCombo.UNBOUND, -1));
             }
-            result.add(assigned != null ? assigned : new Assignment(t.key, KeyCombo.UNBOUND, -1));
+            occupied.addAll(added);
+            start = end;
         }
         return result;
     }

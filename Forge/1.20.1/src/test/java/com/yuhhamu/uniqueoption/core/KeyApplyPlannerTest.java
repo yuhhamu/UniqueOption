@@ -132,6 +132,35 @@ class KeyApplyPlannerTest {
     }
 
     @Test
+    void samePriorityKeysAreSetTogether() {
+        Profile p = new Profile();
+        p.keybinds.add(entry("key.jei.showRecipe", "jei", k("key.keyboard.r"), k("key.keyboard.g")));
+        p.keybinds.add(entry("key.example.action", "example", k("key.keyboard.r"), k("key.keyboard.h")));
+        List<InstalledKey> installed = Arrays.asList(
+                ik("key.jei.showRecipe", "key.categories.jei", k("key.keyboard.u"), "UNIVERSAL"),
+                ik("key.example.action", "key.categories.example", k("key.keyboard.x"), "UNIVERSAL"));
+        List<Assignment> plan = KeyApplyPlanner.plan(p, "1.20.1", installed, MODS, FORGE, false);
+        assertEquals(k("key.keyboard.r"), find(plan, "key.jei.showRecipe").result);
+        assertEquals(k("key.keyboard.r"), find(plan, "key.example.action").result);
+    }
+
+    @Test
+    void lowerPriorityStillYieldsToTheSetOfHigherPriority() {
+        Profile p = new Profile();
+        ModSettings high = new ModSettings();
+        high.priority = 90;
+        p.mods.put("example", high);
+        p.keybinds.add(entry("key.jei.showRecipe", "jei", k("key.keyboard.r"), k("key.keyboard.g")));
+        p.keybinds.add(entry("key.example.action", "example", k("key.keyboard.r")));
+        List<InstalledKey> installed = Arrays.asList(
+                ik("key.jei.showRecipe", "key.categories.jei", k("key.keyboard.u"), "UNIVERSAL"),
+                ik("key.example.action", "key.categories.example", k("key.keyboard.x"), "UNIVERSAL"));
+        List<Assignment> plan = KeyApplyPlanner.plan(p, "1.20.1", installed, MODS, FORGE, false);
+        assertEquals(k("key.keyboard.r"), find(plan, "key.example.action").result);
+        assertEquals(k("key.keyboard.g"), find(plan, "key.jei.showRecipe").result);
+    }
+
+    @Test
     void differentContextsDoNotConflict() {
         Profile p = new Profile();
         p.mods.put("minecraft", disabled());
