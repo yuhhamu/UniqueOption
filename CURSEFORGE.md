@@ -10,7 +10,7 @@ Every new instance starts from scratch: the field of view, the GUI scale, the ke
 
 It is a personal settings mod. It does not ship defaults for a modpack. It applies the settings of the person playing.
 
-- **Profiles** — Save your current options and keybinds as a profile. Create, rename, duplicate and delete profiles, and export one to a single file to import it on another machine.
+- **Profiles** — Save your current options and keybinds as a profile. Create, rename, duplicate and delete profiles, and copy them to the clipboard to paste into another machine's Unique Option.
 - **First launch** — In a new instance, your default profile is applied automatically, or you are asked first. You choose which.
 - **Keybinds with backup keys** — Set keys the same way as in the normal controls screen. Each key can have backup keys. If the main key conflicts with another mod, the next backup key is tried. If every key conflicts, the key is left unbound.
 - **Your own priorities** — Each mod has its own priority, so the mods you care about get their keys first.
@@ -31,7 +31,6 @@ Add Unique Option to your pack and your players stop redoing their settings ever
 - **Players keep their own keys.** Your pack can ship many mods with many default keys. Players who use Unique Option get their own layout, and keys that clash are resolved with their backup keys instead of being left in conflict.
 - **No setup on your side.** There is nothing to configure in your pack, no dependencies, and it is not needed on the server.
 - **Players stay in control.** They can apply their profile, decline it, or decide later. Nothing is sent over the network.
-- **Free to include.** MIT licensed. You do not need to ask for permission to put it in a pack.
 - **Your pack's defaults still work.** Players without a profile get your settings as they are.
 
 ## Requirements
@@ -48,7 +47,7 @@ Add Unique Option to your pack and your players stop redoing their settings ever
 
 ## Known Limitations
 
-- This is an alpha version. Features and the profile file format may change.
+- This is an alpha version. Features may change, but profiles saved by this version will keep working in later versions.
 - Only the options file and keybinds are covered. Settings files of other mods are not.
 - Keybinds are applied after all mods have registered their keys, so they take effect once the game has finished loading.
 - Keys of mods that do not follow the usual naming are placed in an Other group, and you can correct them by hand.
@@ -80,7 +79,7 @@ Copyright (c) 2026 yuhhamu
 
 これは個人用の設定MODです。Modpack作者向けの既定値を配るものではなく、遊ぶ人の設定を適用します。
 
-- **プロファイル** — 現在の設定とキーバインドをプロファイルとして保存します。作成・名前の変更・複製・削除ができ、1つのファイルに書き出して別のPCで読み込めます。
+- **プロファイル** — 現在の設定とキーバインドをプロファイルとして保存します。作成・名前の変更・複製・削除ができ、クリップボードにコピーして、別のPCのUnique Optionへ貼り付けて取り込めます。
 - **初回起動** — 新しいインスタンスでは、既定のプロファイルを自動で適用するか、先に確認します。どちらにするかは選べます。
 - **予備キーつきのキーバインド** — 通常の操作設定と同じやり方でキーを決めます。キーごとに予備のキーを持てます。本キーが他のModと競合したら、次の予備キーを試します。すべて競合したら、未割り当てにします。
 - **自分の優先順位** — Modごとに優先順位を決められるので、大事なModのキーから先に割り当てられます。
@@ -101,7 +100,6 @@ Unique Optionをパックに入れておくと、プレイヤーは別のパッ�
 - **プレイヤーは自分のキーで遊べます。** パックに多くのModと多くの既定キーが入っていても、Unique Optionを使うプレイヤーは自分のキー配置になります。キーが競合しても、予備キーで解決され、競合したまま残りません。
 - **作者側の設定は不要です。** パックの中で設定するものはなく、依存Modもなく、サーバーにも要りません。
 - **プレイヤーが選べます。** 自分のプロファイルを適用するか、適用しないか、あとで決めるかを選べます。通信は一切しません。
-- **自由に同梱できます。** MITライセンスです。パックに入れるのに許可は要りません。
 - **パックの既定値はそのまま動きます。** プロファイルを持たないプレイヤーには、作者の設定がそのまま適用されます。
 
 ## 必要なもの
@@ -118,7 +116,7 @@ Unique Optionをパックに入れておくと、プレイヤーは別のパッ�
 
 ## 既知の制限
 
-- alpha版です。仕様やプロファイルのファイル形式が変わる可能性があります。
+- alpha版です。機能は変わる可能性がありますが、この版で保存したプロファイルは、以後の版でも使えます。
 - 対象はoptions.txtとキーバインドだけです。他のModの設定ファイルは対象外です。
 - キーバインドは、すべてのModがキーを登録した後に適用するため、ゲームの起動が終わってから反映されます。
 - 一般的な命名に従わないModのキーは、その他のグループに入ります。手動で直せます。
