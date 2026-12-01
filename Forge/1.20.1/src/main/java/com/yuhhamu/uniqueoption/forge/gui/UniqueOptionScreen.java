@@ -3,6 +3,7 @@ package com.yuhhamu.uniqueoption.forge.gui;
 import com.yuhhamu.uniqueoption.forge.EditSession;
 import com.yuhhamu.uniqueoption.forge.ProfileActions;
 import com.yuhhamu.uniqueoption.forge.ProfileStore;
+import com.yuhhamu.uniqueoption.forge.ProfileTransfer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -15,6 +16,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,6 +32,7 @@ public class UniqueOptionScreen extends Screen {
     private boolean jumpToSelected;
     private boolean firstOpened;
     private String applied;
+    private String defaultId;
     private static Component message;
 
     public UniqueOptionScreen(Screen parent) {
@@ -44,7 +47,7 @@ public class UniqueOptionScreen extends Screen {
     }
 
     private int visibleRows() {
-        return Math.max(1, (this.height - 70 - TOP) / ROW_HEIGHT);
+        return Math.max(1, (this.height - 94 - TOP) / ROW_HEIGHT);
     }
 
     private int maxScroll() {
@@ -56,6 +59,7 @@ public class UniqueOptionScreen extends Screen {
         profiles.clear();
         profiles.addAll(ProfileStore.ids());
         applied = com.yuhhamu.uniqueoption.forge.ClientApply.appliedProfileId();
+        defaultId = ProfileStore.defaultId();
         if (selected == null && !firstOpened) {
             selected = applied;
             jumpToSelected = selected != null;
@@ -83,21 +87,29 @@ public class UniqueOptionScreen extends Screen {
         for (int i = from; i < to; i++) {
             final String id = profiles.get(i);
             boolean isApplied = id.equals(applied);
-            String name = ProfileStore.displayName(id);
-            StringWidget label = new StringWidget(rowLeft, y, 110, 20,
+            String name = Fit.text(this.font, ProfileStore.displayName(id), isApplied ? 90 : 96);
+            StringWidget label = new StringWidget(rowLeft, y, 100, 20,
                     Component.literal(isApplied ? "> " + name : name)
                             .withStyle(isApplied ? ChatFormatting.GREEN : ChatFormatting.WHITE),
                     this.font);
             label.alignLeft();
             addRenderableWidget(label);
-            int x = rowLeft + 114;
+            int x = rowLeft + 104;
+            final boolean isDefault = id.equals(defaultId);
+            x = rowButton(x, y, isDefault ? "uniqueoption.default.on" : "uniqueoption.default.off", IconButton.STAR,
+                    isDefault ? 0xFFD700 : 0x808080, () -> toggleDefault(id, isDefault));
             x = rowButton(x, y, "uniqueoption.rename", IconButton.TEXT, 0xFFFFFF, () -> openRename(id));
             x = rowButton(x, y, "uniqueoption.edit", IconButton.PENCIL, 0xFFFFFF, () -> openEdit(id));
             x = rowButton(x, y, "uniqueoption.apply", IconButton.CHECK, 0x55FF55, () -> openDiff(id));
+            x = rowButton(x, y, "uniqueoption.export.one", IconButton.EXPORT, 0xFFFFFF, () -> exportOne(id));
             rowButton(x, y, "uniqueoption.delete", IconButton.TRASH, 0xFF5555, () -> confirmDelete(id));
             y += ROW_HEIGHT;
         }
 
+        addRenderableWidget(Button.builder(Component.translatable("uniqueoption.export"), b -> exportAll())
+                .bounds(left, this.height - 76, 98, 20).build());
+        addRenderableWidget(Button.builder(Component.translatable("uniqueoption.import"), b -> importFolder())
+                .bounds(left + 102, this.height - 76, 98, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("uniqueoption.save"), b -> saveCurrent())
                 .bounds(left, this.height - 52, 98, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("uniqueoption.reset"), b -> confirmReset())
@@ -122,6 +134,79 @@ public class UniqueOptionScreen extends Screen {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, delta);
+    }
+
+    private void toggleDefault(String id, boolean wasDefault) {
+        try {
+            ProfileStore.setDefault(wasDefault ? null : id);
+            message = null;
+        } catch (IOException e) {
+            message = Component.translatable("uniqueoption.saveerror");
+        }
+        selected = id;
+        rebuildWidgets();
+    }
+
+    private void exportOne(String id) {
+        try {
+            exported(1, ProfileTransfer.exportOne(id));
+        } catch (IOException | RuntimeException e) {
+            message = Component.translatable("uniqueoption.export.error");
+            rebuildWidgets();
+        }
+    }
+
+    private void exportAll() {
+        try {
+            exported(profiles.size(), ProfileTransfer.exportAll());
+        } catch (IOException | RuntimeException e) {
+            message = Component.translatable("uniqueoption.export.error");
+            rebuildWidgets();
+        }
+    }
+
+    private void exported(int count, Path file) {
+        message = Component.translatable("uniqueoption.export.done", count, "exports/" + file.getFileName());
+        openFolder(ProfileTransfer.exportDir());
+        rebuildWidgets();
+    }
+
+    private void importFolder() {
+        ProfileTransfer.Result r = ProfileTransfer.importFolder();
+        if (r.noFiles) {
+            message = Component.translatable("uniqueoption.import.none");
+            openFolder(ProfileTransfer.importDir());
+            rebuildWidgets();
+            return;
+        }
+        showImportResult(r);
+    }
+
+    @Override
+    public void onFilesDrop(List<Path> files) {
+        showImportResult(ProfileTransfer.importFiles(files, false));
+    }
+
+    private void showImportResult(ProfileTransfer.Result r) {
+        net.minecraft.network.chat.MutableComponent text = Component.translatable("uniqueoption.import.done", r.imported);
+        if (r.newer > 0) {
+            text.append(Component.translatable("uniqueoption.import.newer", r.newer));
+        }
+        if (r.failed > 0) {
+            text.append(Component.translatable("uniqueoption.import.failed", r.failed));
+        }
+        message = text;
+        selected = null;
+        rebuildWidgets();
+    }
+
+    private static void openFolder(Path dir) {
+        try {
+            java.nio.file.Files.createDirectories(dir);
+            net.minecraft.Util.getPlatform().openFile(dir.toFile());
+        } catch (IOException | RuntimeException ignored) {
+            // 開けなくても、書き出しや取り込みは済んでいる
+        }
     }
 
     private void openEdit(String id) {
@@ -197,7 +282,7 @@ public class UniqueOptionScreen extends Screen {
             g.drawCenteredString(this.font, Component.translatable("uniqueoption.none"), this.width / 2, 60, 0xA0A0A0);
         }
         if (maxScroll() > 0) {
-            int trackX = this.width / 2 + 128;
+            int trackX = this.width / 2 + 152;
             int trackTop = TOP;
             int trackHeight = visibleRows() * ROW_HEIGHT - 2;
             g.fill(trackX, trackTop, trackX + 4, trackTop + trackHeight, 0xFF303030);
@@ -206,7 +291,7 @@ public class UniqueOptionScreen extends Screen {
             g.fill(trackX, thumbY, trackX + 4, thumbY + thumb, 0xFFC0C0C0);
         }
         if (message != null) {
-            g.drawCenteredString(this.font, message, this.width / 2, this.height - 62, 0x80FF80);
+            g.drawCenteredString(this.font, message, this.width / 2, this.height - 90, 0x80FF80);
         }
         super.render(g, mouseX, mouseY, partialTick);
     }

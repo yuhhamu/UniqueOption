@@ -7,9 +7,14 @@ import java.util.Map;
 
 /** プロファイル。試作の範囲では、Mod個別設定とキーバインドだけを持つ。 */
 public final class Profile {
-    public int schema = 1;
+    /** このバージョンが読み書きできるデータ形式。項目の追加だけなら上げない。壊れる変更のときだけ上げる。 */
+    public static final int CURRENT_SCHEMA = 1;
+
+    public int schema = CURRENT_SCHEMA;
     public String id;
     public String name;
+    /** 起動時に適用するプロファイルかどうか。どの時点でも、立てるのは1つだけ。 */
+    public boolean defaultProfile;
     public OptionsSection options = new OptionsSection();
     public Map<String, ModSettings> mods = new LinkedHashMap<String, ModSettings>();
     public List<KeyEntry> keybinds = new ArrayList<KeyEntry>();

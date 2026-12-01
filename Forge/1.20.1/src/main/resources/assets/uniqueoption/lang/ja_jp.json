@@ -49,5 +49,16 @@
   "uniqueoption.mods.col.priority": "優先度",
   "uniqueoption.mods.col.share": "バージョン",
   "uniqueoption.mods.keys": "キー",
-  "uniqueoption.mods.keys.title": "%s のキー"
+  "uniqueoption.mods.keys.title": "%s のキー",
+  "uniqueoption.default.on": "起動時に適用中 押すと解除",
+  "uniqueoption.default.off": "起動時に適用する",
+  "uniqueoption.export": "エクスポート",
+  "uniqueoption.import": "インポート",
+  "uniqueoption.export.one": "書き出し",
+  "uniqueoption.export.done": "%s 個を %s へ書き出しました",
+  "uniqueoption.export.error": "書き出せませんでした",
+  "uniqueoption.import.none": "取り込むファイルがありません imports フォルダに置くか この画面へドロップしてください",
+  "uniqueoption.import.done": "%s 個を取り込みました",
+  "uniqueoption.import.newer": " 新しい形式 %s 個は取り込めません",
+  "uniqueoption.import.failed": " 読めなかったもの %s 個"
 }

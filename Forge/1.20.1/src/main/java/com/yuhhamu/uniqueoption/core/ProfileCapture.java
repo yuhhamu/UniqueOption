@@ -33,6 +33,7 @@ public final class ProfileCapture {
         Profile p = new Profile();
         p.id = id;
         p.name = name != null ? name : (base != null && base.name != null ? base.name : id);
+        p.defaultProfile = base != null && base.defaultProfile;
         if (base != null) {
             p.schema = base.schema;
             p.mods = new LinkedHashMap<String, ModSettings>(base.mods);

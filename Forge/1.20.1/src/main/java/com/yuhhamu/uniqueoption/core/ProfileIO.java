@@ -20,6 +20,9 @@ public final class ProfileIO {
         if (p == null) {
             throw new IllegalArgumentException("empty profile");
         }
+        if (p.schema > Profile.CURRENT_SCHEMA) {
+            throw new UnsupportedSchemaException(p.schema);
+        }
         if (p.options == null) {
             p.options = new OptionsSection();
         }
@@ -30,6 +33,16 @@ public final class ProfileIO {
             p.keybinds = new java.util.ArrayList<KeyEntry>();
         }
         return p;
+    }
+
+    /** このバージョンより新しい形式のプロファイル。読み込まず、上書きもしない。 */
+    public static final class UnsupportedSchemaException extends IllegalArgumentException {
+        public final int schema;
+
+        public UnsupportedSchemaException(int schema) {
+            super("unsupported profile schema " + schema);
+            this.schema = schema;
+        }
     }
 
     public static String toJson(Profile p) {

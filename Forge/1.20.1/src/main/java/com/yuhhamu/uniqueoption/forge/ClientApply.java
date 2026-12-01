@@ -35,7 +35,6 @@ import java.util.Set;
  */
 public final class ClientApply {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final String DEFAULT_PROFILE = "main";
 
     private ClientApply() {
     }
@@ -73,7 +72,13 @@ public final class ClientApply {
             } else {
                 seen = st.seenKeymappings;
             }
-            apply(DEFAULT_PROFILE, seen, first);
+            ProfileStore.migrateLegacyDefault();
+            String defaultId = ProfileStore.defaultId();
+            if (defaultId == null) {
+                LOGGER.info("[UniqueOption] no default profile, nothing to apply");
+                return;
+            }
+            apply(defaultId, seen, first);
         } catch (IOException | RuntimeException e) {
             LOGGER.error("[UniqueOption] failed to apply the default profile", e);
         }
@@ -91,7 +96,8 @@ public final class ClientApply {
 
     /** 画面の今すぐ適用。見たかどうかにかかわらず、すべてを適用する。 */
     public static Outcome applyNow() {
-        return applyProfile(DEFAULT_PROFILE);
+        String defaultId = ProfileStore.defaultId();
+        return defaultId == null ? new Outcome(false, 0, 0) : applyProfile(defaultId);
     }
 
     /** 指定のプロファイルを、見たかどうかにかかわらずすべて適用する。 */
@@ -140,8 +146,9 @@ public final class ClientApply {
 
         // 既定以外のプロファイルを適用したときは、起動時に使うプロファイルの記録を変えない
         AppliedState previous = Files.exists(statePath()) ? AppliedState.read(statePath()) : null;
-        AppliedState state = DEFAULT_PROFILE.equals(profileId) || previous == null ? new AppliedState() : previous;
-        if (DEFAULT_PROFILE.equals(profileId) || previous == null) {
+        boolean isDefault = profileId.equals(ProfileStore.defaultId());
+        AppliedState state = isDefault || previous == null ? new AppliedState() : previous;
+        if (isDefault || previous == null) {
             state.profileId = profile.id == null ? profileId : profile.id;
         }
         state.appliedProfileId = profile.id == null ? profileId : profile.id;

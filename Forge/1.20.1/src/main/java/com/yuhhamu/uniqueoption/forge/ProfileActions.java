@@ -32,7 +32,12 @@ public final class ProfileActions {
     /** 現在の設定を新しいプロファイルとして保存し、そのidを返す。 */
     public static String createFromCurrent() throws IOException {
         String id = ProfileIds.nextFree(ProfileStore.ids());
+        boolean first = ProfileStore.defaultId() == null;
         save(id, null);
+        if (first) {
+            // 最初のプロファイルは、起動時に適用する
+            ProfileStore.setDefault(id);
+        }
         return id;
     }
 
