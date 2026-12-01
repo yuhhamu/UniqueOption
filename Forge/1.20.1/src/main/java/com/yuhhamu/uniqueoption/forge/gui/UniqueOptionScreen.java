@@ -16,7 +16,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -108,7 +107,7 @@ public class UniqueOptionScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.translatable("uniqueoption.export"), b -> exportAll())
                 .bounds(left, this.height - 76, 98, 20).build());
-        addRenderableWidget(Button.builder(Component.translatable("uniqueoption.import"), b -> importFolder())
+        addRenderableWidget(Button.builder(Component.translatable("uniqueoption.import"), b -> importClipboard())
                 .bounds(left + 102, this.height - 76, 98, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("uniqueoption.save"), b -> saveCurrent())
                 .bounds(left, this.height - 52, 98, 20).build());
@@ -149,7 +148,7 @@ public class UniqueOptionScreen extends Screen {
 
     private void exportOne(String id) {
         try {
-            exported(1, ProfileTransfer.exportOne(id));
+            copy(ProfileTransfer.exportOne(id), 1);
         } catch (IOException | RuntimeException e) {
             message = Component.translatable("uniqueoption.export.error");
             rebuildWidgets();
@@ -158,33 +157,27 @@ public class UniqueOptionScreen extends Screen {
 
     private void exportAll() {
         try {
-            exported(profiles.size(), ProfileTransfer.exportAll());
+            copy(ProfileTransfer.exportAll(), profiles.size());
         } catch (IOException | RuntimeException e) {
             message = Component.translatable("uniqueoption.export.error");
             rebuildWidgets();
         }
     }
 
-    private void exported(int count, Path file) {
-        message = Component.translatable("uniqueoption.export.done", count, "exports/" + file.getFileName());
-        openFolder(ProfileTransfer.exportDir());
+    private void copy(String text, int count) {
+        Minecraft.getInstance().keyboardHandler.setClipboard(text);
+        message = Component.translatable("uniqueoption.export.done", count);
         rebuildWidgets();
     }
 
-    private void importFolder() {
-        ProfileTransfer.Result r = ProfileTransfer.importFolder();
-        if (r.noFiles) {
+    private void importClipboard() {
+        ProfileTransfer.Result r = ProfileTransfer.importText(Minecraft.getInstance().keyboardHandler.getClipboard());
+        if (r.noData) {
             message = Component.translatable("uniqueoption.import.none");
-            openFolder(ProfileTransfer.importDir());
             rebuildWidgets();
             return;
         }
         showImportResult(r);
-    }
-
-    @Override
-    public void onFilesDrop(List<Path> files) {
-        showImportResult(ProfileTransfer.importFiles(files, false));
     }
 
     private void showImportResult(ProfileTransfer.Result r) {
@@ -198,15 +191,6 @@ public class UniqueOptionScreen extends Screen {
         message = text;
         selected = null;
         rebuildWidgets();
-    }
-
-    private static void openFolder(Path dir) {
-        try {
-            java.nio.file.Files.createDirectories(dir);
-            net.minecraft.Util.getPlatform().openFile(dir.toFile());
-        } catch (IOException | RuntimeException ignored) {
-            // 開けなくても、書き出しや取り込みは済んでいる
-        }
     }
 
     private void openEdit(String id) {
