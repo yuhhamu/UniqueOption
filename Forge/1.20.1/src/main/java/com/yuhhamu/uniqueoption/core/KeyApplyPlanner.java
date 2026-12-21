@@ -68,6 +68,7 @@ public final class KeyApplyPlanner {
             }
         }
 
+        List<ConflictPolicy.Occupied> managed = new ArrayList<ConflictPolicy.Occupied>();
         List<Assignment> result = new ArrayList<Assignment>();
         int start = 0;
         while (start < targets.size()) {
@@ -76,6 +77,9 @@ public final class KeyApplyPlanner {
                 end++;
             }
             List<ConflictPolicy.Occupied> added = new ArrayList<ConflictPolicy.Occupied>();
+            List<ConflictPolicy.Occupied> unmoved = new ArrayList<ConflictPolicy.Occupied>();
+            List<Target> unresolved = new ArrayList<Target>();
+            int keptOnMain = 0;
             for (int n = start; n < end; n++) {
                 Target t = targets.get(n);
                 List<KeyCombo> candidates = t.entry.candidates();
@@ -93,17 +97,52 @@ public final class KeyApplyPlanner {
                         continue;
                     }
                     if (!policy.conflicts(c, t.key.context, occupied)) {
-                        added.add(new ConflictPolicy.Occupied(c, t.key.context));
+                        ConflictPolicy.Occupied o = new ConflictPolicy.Occupied(c, t.key.context);
+                        added.add(o);
+                        if (c.equals(t.key.current)) {
+                            unmoved.add(o);
+                        }
                         assigned = new Assignment(t.key, c, i, candidates.get(0));
                         break;
                     }
                 }
-                result.add(assigned != null ? assigned : new Assignment(t.key, KeyCombo.UNBOUND, -1, candidates.get(0)));
+                if (assigned != null) {
+                    result.add(assigned);
+                } else {
+                    boolean onMain = t.key.current.equals(candidates.get(0));
+                    unresolved.add(onMain ? keptOnMain++ : unresolved.size(), t);
+                }
             }
+            managed.addAll(added);
             occupied.addAll(added);
+            for (Target t : unresolved) {
+                Assignment a = keepCurrent(t, policy, managed, added, unmoved);
+                if (!a.result.isUnbound()) {
+                    ConflictPolicy.Occupied o = new ConflictPolicy.Occupied(a.result, t.key.context);
+                    added.add(o);
+                    unmoved.add(o);
+                    managed.add(o);
+                    occupied.add(o);
+                }
+                result.add(a);
+            }
             start = end;
         }
         return result;
+    }
+
+    private static Assignment keepCurrent(Target t, ConflictPolicy policy, List<ConflictPolicy.Occupied> managed,
+                                          List<ConflictPolicy.Occupied> sameTier,
+                                          List<ConflictPolicy.Occupied> unmoved) {
+        KeyCombo main = t.entry.candidates().get(0);
+        KeyCombo current = t.key.current;
+        boolean isMain = current.equals(main);
+        List<ConflictPolicy.Occupied> rivals = new ArrayList<ConflictPolicy.Occupied>(managed);
+        rivals.removeAll(isMain ? sameTier : unmoved);
+        if (current.isUnbound() || policy.conflicts(current, t.key.context, rivals)) {
+            return new Assignment(t.key, KeyCombo.UNBOUND, -1, main);
+        }
+        return new Assignment(t.key, current, isMain ? 0 : -1, main);
     }
 
     private static KeyEntry select(Profile profile, String mod, String canonicalId, String mcVersion,

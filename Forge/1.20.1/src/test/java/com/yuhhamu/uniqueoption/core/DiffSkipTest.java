@@ -57,7 +57,8 @@ class DiffSkipTest {
         DiffSkip skip = new DiffSkip();
         skip.toggle(true, "key.a.one");
         List<ProfileDiff.Item> items = diff(skip);
-        assertEquals(KeyCombo.UNBOUND, items.get(3).targetCombo);
+        assertEquals(3, items.size());
+        assertEquals("key.a.one", items.get(2).name);
         skip.toggle(true, "key.a.one");
         assertEquals(C, diff(skip).get(3).targetCombo);
     }

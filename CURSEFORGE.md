@@ -12,7 +12,7 @@ It is a personal settings mod. It does not ship defaults for a modpack. It appli
 
 - **Profiles** — Save your current options and keybinds as a profile. Create, rename, edit and delete profiles, and copy them to the clipboard to paste into another machine's Unique Option.
 - **Default profile** — Mark one profile with the star. It is applied when the game starts, so a new instance begins with your settings. Click the star again to turn it off.
-- **Keybinds with backup keys** — Set keys the same way as in the normal controls screen. Each key can have backup keys. If the main key conflicts with another mod, the next backup key is tried. If every key conflicts, the key is left unbound.
+- **Keybinds with backup keys** — Set keys the same way as in the normal controls screen. Each key can have backup keys. If the main key conflicts with another mod, the next backup key is tried. If every key conflicts, the key you have now stays. It is left unbound only when another key in the profile moves onto it or a key with a higher priority uses it.
 - **Your own priorities** — Set a priority for each mod and each key, so the ones you care about get their keys first.
 - **New mods** — Keys that were already applied once are left as you have them. When a mod is added later, only its new keys are applied.
 - **Review before applying** — Apply a profile to an existing instance at any time. A difference screen lists each item and lets you untick any of them. The same screen writes your current settings back into a profile.
@@ -28,7 +28,7 @@ It does not touch your server list, resource packs or worlds, and it does not ch
 
 Add Unique Option to your pack and your players stop redoing their settings every time they try a new pack or start a new instance.
 
-- **Players keep their own keys.** Your pack can ship many mods with many default keys. Players who use Unique Option get their own layout, and keys that clash are resolved with their backup keys instead of being left in conflict.
+- **Players keep their own keys.** Your pack can ship many mods with many default keys. Players who use Unique Option get their own layout, and keys that clash move to their backup keys when they have one.
 - **No setup on your side.** There is nothing to configure in your pack, no dependencies, and it is not needed on the server.
 - **Players stay in control.** They choose which profile is the default, and they can turn it off. Nothing is sent over the network.
 - **Your pack's defaults still work.** Players without a profile get your settings as they are.
@@ -84,7 +84,7 @@ Copyright (c) 2026 yuhhamu
 
 - **プロファイル** — 現在の設定とキーバインドをプロファイルとして保存します。作成・名前の変更・編集・削除ができ、クリップボードにコピーして、別のPCのUnique Optionへ貼り付けて取り込めます。
 - **既定のプロファイル** — 星で1つのプロファイルを選びます。ゲームの起動時に適用されるので、新しいインスタンスも最初からあなたの設定で始まります。もう一度星を押すと外れます。
-- **予備キーつきのキーバインド** — 通常の操作設定と同じやり方でキーを決めます。キーごとに予備のキーを持てます。本キーが他のModと競合したら、次の予備キーを試します。すべて競合したら、未割り当てにします。
+- **予備キーつきのキーバインド** — 通常の操作設定と同じやり方でキーを決めます。キーごとに予備のキーを持てます。本キーが他のModと競合したら、次の予備キーを試します。すべて競合したら、今のキーをそのまま残します。今のキーへプロファイルの別のキーが移ってくるときと、優先度の高いキーが使うときだけ、未割り当てにします。
 - **自分の優先順位** — Modごと、キーごとに優先度を決められるので、大事なキーから先に割り当てられます。
 - **新しいModの追加** — 一度適用したキーは、そのまま残します。後からModを足したときは、新しいキーだけを適用します。
 - **適用前の確認** — 既存のインスタンスにも、いつでもプロファイルを適用できます。差分画面に項目が並び、不要な項目のチェックを外せます。同じ画面で、現在の設定をプロファイルへ書き戻せます。
@@ -100,7 +100,7 @@ Unique Optionの画面は、タイトル画面と設定画面のボタンから�
 
 Unique Optionをパックに入れておくと、プレイヤーは別のパックを試すたび、新しいインスタンスを作るたびに設定をやり直さずに済みます。
 
-- **プレイヤーは自分のキーで遊べます。** パックに多くのModと多くの既定キーが入っていても、Unique Optionを使うプレイヤーは自分のキー配置になります。キーが競合しても、予備キーで解決され、競合したまま残りません。
+- **プレイヤーは自分のキーで遊べます。** パックに多くのModと多くの既定キーが入っていても、Unique Optionを使うプレイヤーは自分のキー配置になります。キーが競合したときは、予備キーがあればそちらに移ります。
 - **作者側の設定は不要です。** パックの中で設定するものはなく、依存Modもなく、サーバーにも要りません。
 - **プレイヤーが選べます。** どのプロファイルを既定にするかを選べ、外すこともできます。通信は一切しません。
 - **パックの既定値はそのまま動きます。** プロファイルを持たないプレイヤーには、作者の設定がそのまま適用されます。

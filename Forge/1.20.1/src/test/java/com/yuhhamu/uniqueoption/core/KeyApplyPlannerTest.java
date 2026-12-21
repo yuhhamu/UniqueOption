@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class KeyApplyPlannerTest {
@@ -75,16 +76,17 @@ class KeyApplyPlannerTest {
     }
 
     @Test
-    void keyIsUnboundWhenEveryCandidateConflicts() {
+    void currentKeyIsKeptWhenEveryCandidateConflicts() {
         Profile p = new Profile();
         p.mods.put("minecraft", disabled());
         p.keybinds.add(entry("key.jei.showRecipe", "jei", k("key.keyboard.r"), k("key.keyboard.g")));
         List<InstalledKey> installed = Arrays.asList(
                 ik("key.jei.showRecipe", "key.categories.jei", k("key.keyboard.u"), "UNIVERSAL"),
                 ik("key.a", "key.categories.misc", k("key.keyboard.r"), "UNIVERSAL"),
-                ik("key.b", "key.categories.misc", k("key.keyboard.g"), "UNIVERSAL"));
+                ik("key.b", "key.categories.misc", k("key.keyboard.g"), "UNIVERSAL"),
+                ik("key.c", "key.categories.misc", k("key.keyboard.u"), "UNIVERSAL"));
         Assignment a = find(KeyApplyPlanner.plan(p, "1.20.1", installed, MODS, FORGE, false), "key.jei.showRecipe");
-        assertTrue(a.result.isUnbound());
+        assertFalse(a.changed());
         assertEquals(-1, a.index);
     }
 

@@ -73,6 +73,81 @@ class ExistingSetupTest {
     }
 
     @Test
+    void workingKeysAreNeverUnboundByKeysOutsideTheProfile() {
+        KeyCombo left = KeyCombo.of("key.mouse.left");
+        Profile p = new Profile();
+        p.keybinds.add(entry("key.attack", "minecraft", left));
+        p.keybinds.add(entry("key.jei.click", "jei", left));
+        List<Assignment> plan = plan(p, new ConflictPolicy.Forge(),
+                key("key.attack", "gameplay", left, "UNIVERSAL"),
+                key("key.jei.click", "jei", left, "UNIVERSAL"),
+                key("key.ae2.click", "ae2", left, "UNIVERSAL"));
+        assertEquals(2, plan.size());
+        for (Assignment a : plan) {
+            assertFalse(a.changed());
+            assertEquals(0, a.index);
+        }
+        assertTrue(Yielded.update(null, plan).isEmpty());
+    }
+
+    @Test
+    void currentKeyStaysWhenTheMainKeyIsTaken() {
+        KeyCombo g = KeyCombo.of("key.keyboard.g");
+        KeyCombo h = KeyCombo.of("key.keyboard.h");
+        Profile p = new Profile();
+        p.keybinds.add(entry("key.jei.a", "jei", g));
+        Assignment a = plan(p, new ConflictPolicy.Forge(),
+                key("key.jei.a", "jei", h, "UNIVERSAL"),
+                key("key.ae2.b", "ae2", g, "UNIVERSAL")).get(0);
+        assertEquals(h, a.result);
+        assertEquals(g, Yielded.update(null, Collections.singletonList(a)).get("key.jei.a").main);
+    }
+
+    @Test
+    void keptKeyGivesWayToKeysOfTheProfile() {
+        KeyCombo g = KeyCombo.of("key.keyboard.g");
+        KeyCombo h = KeyCombo.of("key.keyboard.h");
+        Profile p = new Profile();
+        p.keybinds.add(entry("key.jei.a", "jei", g));
+        p.keybinds.add(entry("key.justzoom.c", "justzoom", h));
+        List<Assignment> plan = plan(p, new ConflictPolicy.Forge(),
+                key("key.jei.a", "jei", h, "UNIVERSAL"),
+                key("key.ae2.b", "ae2", g, "UNIVERSAL"),
+                key("key.justzoom.c", "justzoom", KeyCombo.UNBOUND, "UNIVERSAL"));
+        assertEquals(h, find(plan, "key.justzoom.c").result);
+        assertEquals(KeyCombo.UNBOUND, find(plan, "key.jei.a").result);
+    }
+
+    @Test
+    void keysThatAlreadySharedAKeyStayAsTheyWere() {
+        KeyCombo g = KeyCombo.of("key.keyboard.g");
+        KeyCombo h = KeyCombo.of("key.keyboard.h");
+        Profile p = new Profile();
+        p.keybinds.add(entry("key.jei.a", "jei", g));
+        p.keybinds.add(entry("key.justzoom.c", "justzoom", h));
+        for (Assignment a : plan(p, new ConflictPolicy.Forge(),
+                key("key.jei.a", "jei", h, "UNIVERSAL"),
+                key("key.ae2.b", "ae2", g, "UNIVERSAL"),
+                key("key.justzoom.c", "justzoom", h, "UNIVERSAL"))) {
+            assertFalse(a.changed());
+        }
+    }
+
+    @Test
+    void lowerPriorityKeyOnItsMainStillYieldsToHigherPriority() {
+        KeyCombo g = KeyCombo.of("key.keyboard.g");
+        Profile p = new Profile();
+        p.mods.put("ae2", priority(1));
+        p.keybinds.add(entry("key.ae2.b", "ae2", g));
+        p.keybinds.add(entry("key.jei.a", "jei", g));
+        List<Assignment> plan = plan(p, new ConflictPolicy.Forge(),
+                key("key.jei.a", "jei", g, "UNIVERSAL"),
+                key("key.ae2.b", "ae2", KeyCombo.UNBOUND, "UNIVERSAL"));
+        assertEquals(g, find(plan, "key.ae2.b").result);
+        assertEquals(KeyCombo.UNBOUND, find(plan, "key.jei.a").result);
+    }
+
+    @Test
     void scenesThatReallyOverlapStillConflict() {
         String hotbar = KeyScene.of("key.hotbar.1", "UNIVERSAL");
         assertTrue(KeyScene.overlap(hotbar, "GUI"));
