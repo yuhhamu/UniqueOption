@@ -17,6 +17,7 @@ import net.minecraftforge.fml.ModList;
 import org.slf4j.Logger;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -94,7 +95,13 @@ public class ModKeysScreen extends KeyBindsScreen {
     }
 
     private static final class ModKeyList extends KeyBindsList {
-        private static final int CONTROLS_WIDTH = 68;
+        private static final int BUTTON_WIDTH = 14;
+        private static final int VALUE_WIDTH = 22;
+        private static final int CONTROLS_WIDTH = BUTTON_WIDTH * 2 + VALUE_WIDTH;
+        private static final int SCROLLBAR_SPACE = 8;
+        private static final int RESET_RIGHT = 260;
+        private static final int NAME_RIGHT = 90;
+        private static final int SCREEN_MARGIN = 4;
         private final ModKeysScreen owner;
         private final Map<Object, Button[]> buttons = new IdentityHashMap<>();
         private final Map<Object, net.minecraft.client.gui.components.StringWidget> values = new IdentityHashMap<>();
@@ -108,7 +115,30 @@ public class ModKeysScreen extends KeyBindsScreen {
                 return key == null || !mod.equals(KeyIdentity.modOf(key.getName(), key.getCategory(), loaded));
             });
             updateSize(owner.width - 45, owner.height, 20, owner.height - 32);
+            fitNames(mc);
             createButtons();
+        }
+
+        private void fitNames(Minecraft mc) {
+            int widest = 0;
+            for (KeyBindsList.Entry entry : children()) {
+                KeyMapping key = keyOf(entry);
+                if (key != null) {
+                    widest = Math.max(widest, mc.font.width(Component.translatable(key.getName())));
+                }
+            }
+            int limit = getRowLeft() + NAME_RIGHT - SCREEN_MARGIN;
+            try {
+                for (Field f : KeyBindsList.class.getDeclaredFields()) {
+                    if (f.getType() == int.class && !Modifier.isStatic(f.getModifiers())) {
+                        f.setAccessible(true);
+                        f.setInt(this, Math.min(widest, limit));
+                        return;
+                    }
+                }
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                LOGGER.error("[UniqueOption] failed to align the key names", e);
+            }
         }
 
         private static KeyMapping keyOf(Object entry) {
@@ -127,13 +157,22 @@ public class ModKeysScreen extends KeyBindsScreen {
             return null;
         }
 
+        private int priorityLimit() {
+            return owner.width - CONTROLS_WIDTH - SCROLLBAR_SPACE;
+        }
+
         int priorityLeft() {
-            return getRowRight() + 16;
+            return Math.min(getRowRight() + 16, priorityLimit());
+        }
+
+        @Override
+        public int getRowLeft() {
+            return Math.min(super.getRowLeft(), priorityLimit() - RESET_RIGHT - SCREEN_MARGIN);
         }
 
         @Override
         protected int getScrollbarPosition() {
-            return priorityLeft() + CONTROLS_WIDTH + 8;
+            return priorityLeft() + CONTROLS_WIDTH + 2;
         }
 
         java.util.List<net.minecraft.client.gui.components.AbstractWidget> allButtons() {
@@ -156,12 +195,12 @@ public class ModKeysScreen extends KeyBindsScreen {
             for (KeyBindsList.Entry entry : children()) {
                 final KeyMapping key = keyOf(entry);
                 if (key != null) {
-                    net.minecraft.client.gui.components.StringWidget v = new net.minecraft.client.gui.components.StringWidget(0, 0, 28, 20, Component.literal("0"), Minecraft.getInstance().font);
+                    net.minecraft.client.gui.components.StringWidget v = new net.minecraft.client.gui.components.StringWidget(0, 0, VALUE_WIDTH, 20, Component.literal("0"), Minecraft.getInstance().font);
                     v.alignCenter();
                     values.put(entry, v);
                     buttons.put(entry, new Button[]{
-                            Button.builder(Component.literal("-"), b -> change(key, -1)).bounds(0, 0, 20, 20).build(),
-                            Button.builder(Component.literal("+"), b -> change(key, 1)).bounds(0, 0, 20, 20).build()});
+                            Button.builder(Component.literal("-"), b -> change(key, -1)).bounds(0, 0, BUTTON_WIDTH, 20).build(),
+                            Button.builder(Component.literal("+"), b -> change(key, 1)).bounds(0, 0, BUTTON_WIDTH, 20).build()});
                 }
             }
         }
@@ -187,7 +226,7 @@ public class ModKeysScreen extends KeyBindsScreen {
                 }
                 pair[0].setX(x);
                 pair[0].setY(top);
-                pair[1].setX(x + 48);
+                pair[1].setX(x + BUTTON_WIDTH + VALUE_WIDTH);
                 pair[1].setY(top);
                 if (!shown) {
                     continue;
@@ -197,7 +236,7 @@ public class ModKeysScreen extends KeyBindsScreen {
                 pair[1].render(g, mouseX, mouseY, partialTick);
                 net.minecraft.client.gui.components.StringWidget value = values.get(entry);
                 value.setMessage(Component.literal(String.valueOf(s.priorityOf(s.canonicalId(key.getName())))));
-                value.setX(x + 20);
+                value.setX(x + BUTTON_WIDTH);
                 value.setY(top);
                 value.render(g, mouseX, mouseY, partialTick);
             }

@@ -68,7 +68,7 @@ public class SubKeysScreen extends Screen {
         for (int i = scroll; i < to; i++) {
             final InstalledKey key = keys.get(i);
             final String id = canonical(key);
-            StringWidget label = new StringWidget(left, y, 150, 20, Component.literal(I18n.get(key.name)), this.font);
+            StringWidget label = new StringWidget(left, y, 150, 20, Component.literal(Fit.text(this.font, I18n.get(key.name), 150)), this.font);
             label.alignLeft();
             addRenderableWidget(label);
             List<KeyCombo> subs = EditSession.subsOf(mod, id);
