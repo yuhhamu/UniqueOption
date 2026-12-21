@@ -32,30 +32,13 @@ public class SubKeyEditScreen extends Screen {
         return EditSession.subsOf(mod, id);
     }
 
-    static String show(KeyCombo combo) {
-        if (combo.isUnbound()) {
-            return "-";
-        }
-        String name;
-        try {
-            name = InputConstants.getKey(combo.key()).getDisplayName().getString();
-        } catch (IllegalArgumentException e) {
-            name = combo.key();
-        }
-        StringBuilder sb = new StringBuilder();
-        for (String m : combo.mods()) {
-            sb.append(m.charAt(0)).append(m.substring(1).toLowerCase()).append('+');
-        }
-        return sb.append(name).toString();
-    }
-
     static String summary(List<KeyCombo> list) {
         StringBuilder sb = new StringBuilder();
         for (KeyCombo c : list) {
             if (sb.length() > 0) {
                 sb.append(", ");
             }
-            sb.append(show(c));
+            sb.append(KeyText.of(c));
         }
         return sb.toString();
     }
@@ -68,7 +51,7 @@ public class SubKeyEditScreen extends Screen {
         for (int i = 0; i < list.size(); i++) {
             final int index = i;
             Component text = listening == i ? Component.translatable("uniqueoption.subs.listening")
-                    : Component.literal(show(list.get(i)));
+                    : Component.literal(KeyText.of(list.get(i)));
             addRenderableWidget(Button.builder(text, b -> {
                 listening = index;
                 rebuildWidgets();

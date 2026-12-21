@@ -149,7 +149,7 @@ public class ModKeysScreen extends KeyBindsScreen {
         private void change(KeyMapping key, int delta) {
             ModSettings s = owner.settings();
             String id = s.canonicalId(key.getName());
-            s.keyPriorities.put(id, s.priorityOf(id) + delta);
+            s.changeKeyPriority(id, delta);
         }
 
         private void createButtons() {

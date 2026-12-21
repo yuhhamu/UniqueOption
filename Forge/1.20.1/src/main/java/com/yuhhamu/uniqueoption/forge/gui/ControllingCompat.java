@@ -207,7 +207,7 @@ public final class ControllingCompat {
     private static void change(String mod, KeyMapping key, int delta) {
         ModSettings s = settings(mod);
         String id = s.canonicalId(key.getName());
-        s.keyPriorities.put(id, s.priorityOf(id) + delta);
+        s.changeKeyPriority(id, delta);
     }
 
     private static void onRenderPre(ScreenEvent.Render.Pre event) {

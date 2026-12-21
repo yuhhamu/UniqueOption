@@ -23,6 +23,9 @@ import java.util.TreeSet;
 public class ModSettingsScreen extends Screen {
     private static final int ROW_HEIGHT = 22;
     private static final int TOP = 44;
+    private static final int SHARE = 42;
+    private static final int PRIORITY = 94;
+    private static final int CONTROLS = 226;
     private final Screen parent;
     private final List<String> mods = new ArrayList<>();
     private int scroll;
@@ -30,6 +33,19 @@ public class ModSettingsScreen extends Screen {
     public ModSettingsScreen(Screen parent) {
         super(Component.translatable("uniqueoption.mods.title"));
         this.parent = parent;
+    }
+
+    private int labelWidth() {
+        return Math.max(80, Math.min(140, this.width - CONTROLS - 14));
+    }
+
+    private int left() {
+        return (this.width - labelWidth() - CONTROLS - 6) / 2;
+    }
+
+    private void changePriority(ModSettings s, int delta) {
+        s.priority += delta;
+        rebuildWidgets();
     }
 
     private int visibleRows() {
@@ -68,31 +84,41 @@ public class ModSettingsScreen extends Screen {
             mods.addAll(found);
         }
         scroll = Math.max(0, Math.min(scroll, maxScroll()));
-        int left = this.width / 2 - 140;
+        int left = left();
         int y = TOP;
         int to = Math.min(mods.size(), scroll + visibleRows());
         for (int i = scroll; i < to; i++) {
             final String mod = mods.get(i);
             final ModSettings s = settings(mod);
-            StringWidget label = new StringWidget(left, y, 100, 20, Component.literal(displayName(mod)), this.font);
+            StringWidget label = new StringWidget(left, y, labelWidth(), 20,
+                    Component.literal(Fit.text(this.font, displayName(mod), labelWidth() - 4)), this.font);
             label.alignLeft();
             addRenderableWidget(label);
+            int x = left + labelWidth();
             addRenderableWidget(Button.builder(Component.translatable(s.enabled ? "uniqueoption.mods.on" : "uniqueoption.mods.off"),
                     b -> {
                         s.enabled = !s.enabled;
                         rebuildWidgets();
-                    }).bounds(left + 104, y, 40, 20).build());
+                    }).bounds(x, y, 40, 20).build());
             addRenderableWidget(Button.builder((s.shareAcrossVersions ? Component.translatable("uniqueoption.mods.shared") : Component.literal(GameKeys.mcVersion())),
                     b -> {
                         s.shareAcrossVersions = !s.shareAcrossVersions;
                         rebuildWidgets();
-                    }).bounds(left + 150, y, 60, 20).build());
+                    }).bounds(x + SHARE, y, 50, 20).build());
+            addRenderableWidget(Button.builder(Component.literal("-"), b -> changePriority(s, -1))
+                    .bounds(x + PRIORITY, y, 14, 20).build());
+            StringWidget value = new StringWidget(x + PRIORITY + 14, y, 20, 20,
+                    Component.literal(String.valueOf(s.priority)), this.font);
+            value.alignCenter();
+            addRenderableWidget(value);
+            addRenderableWidget(Button.builder(Component.literal("+"), b -> changePriority(s, 1))
+                    .bounds(x + PRIORITY + 34, y, 14, 20).build());
             addRenderableWidget(Button.builder(Component.translatable("uniqueoption.mods.keys"),
                     b -> Minecraft.getInstance().setScreen(new ModKeysScreen(this, mod)))
-                    .bounds(left + 214, y, 50, 20).build());
+                    .bounds(x + 144, y, 34, 20).build());
             addRenderableWidget(Button.builder(Component.translatable("uniqueoption.mods.subs"),
                     b -> Minecraft.getInstance().setScreen(new SubKeysScreen(this, mod)))
-                    .bounds(left + 268, y, 60, 20)
+                    .bounds(x + 180, y, 46, 20)
                     .tooltip(Tooltip.create(Component.translatable("uniqueoption.mods.subs.help"))).build());
             y += ROW_HEIGHT;
         }
@@ -117,11 +143,13 @@ public class ModSettingsScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
         g.drawCenteredString(this.font, this.title, this.width / 2, 12, 0xFFFFFF);
-        int left = this.width / 2 - 140;
-        g.drawString(this.font, Component.translatable("uniqueoption.mods.col.enabled"), left + 104, 30, 0xA0A0A0);
-                g.drawString(this.font, Component.translatable("uniqueoption.mods.col.share"), left + 150, 30, 0xA0A0A0);
+        int left = left();
+        int x = left + labelWidth();
+        g.drawString(this.font, Component.translatable("uniqueoption.mods.col.enabled"), x, 30, 0xA0A0A0);
+        g.drawString(this.font, Component.translatable("uniqueoption.mods.col.share"), x + SHARE, 30, 0xA0A0A0);
+        g.drawString(this.font, Component.translatable("uniqueoption.mods.col.priority"), x + PRIORITY, 30, 0xA0A0A0);
         if (maxScroll() > 0) {
-            int trackX = left + 334;
+            int trackX = left + labelWidth() + CONTROLS + 2;
             int trackHeight = visibleRows() * ROW_HEIGHT - 2;
             g.fill(trackX, TOP, trackX + 4, TOP + trackHeight, 0xFF303030);
             int thumb = Math.max(8, trackHeight * visibleRows() / mods.size());

@@ -5,6 +5,7 @@ import com.mojang.logging.LogUtils;
 import com.yuhhamu.uniqueoption.core.AppliedState;
 import com.yuhhamu.uniqueoption.core.Assignment;
 import com.yuhhamu.uniqueoption.core.ConflictPolicy;
+import com.yuhhamu.uniqueoption.core.DiffSkip;
 import com.yuhhamu.uniqueoption.core.FirstSeen;
 import com.yuhhamu.uniqueoption.core.InstalledKey;
 import com.yuhhamu.uniqueoption.core.KeyApplyPlanner;
@@ -71,7 +72,7 @@ public final class ClientApply {
                 LOGGER.info("[UniqueOption] no default profile, nothing to apply");
                 return;
             }
-            apply(defaultId, seen, first);
+            apply(defaultId, seen, first, new ArrayList<String>());
         } catch (IOException | RuntimeException e) {
             LOGGER.error("[UniqueOption] failed to apply the default profile", e);
         }
@@ -86,14 +87,9 @@ public final class ClientApply {
         }
     }
 
-    public static Outcome applyNow() {
-        String defaultId = ProfileStore.defaultId();
-        return defaultId == null ? new Outcome(false, 0, 0) : applyProfile(defaultId);
-    }
-
-    public static Outcome applyProfile(String profileId) {
+    public static Outcome applyProfile(String profileId, DiffSkip skip) {
         try {
-            return apply(profileId, new ArrayList<String>(), true);
+            return apply(profileId, skip.keys, true, skip.options);
         } catch (IOException | RuntimeException e) {
             LOGGER.error("[UniqueOption] failed to apply the default profile", e);
             return new Outcome(false, 0, 0);
@@ -130,7 +126,7 @@ public final class ClientApply {
     static void loadIntoGame(Profile profile) throws IOException {
         Minecraft mc = Minecraft.getInstance();
         List<String> report = new ArrayList<>();
-        mergeOptions(mc, profile, report);
+        mergeOptions(mc, profile, report, new ArrayList<String>());
         applyKeys(mc.options, profile, new ArrayList<String>(), report, new ConflictPolicy.AsWritten());
     }
 
@@ -142,7 +138,8 @@ public final class ClientApply {
         return list;
     }
 
-    private static Outcome apply(String profileId, java.util.Collection<String> seen, boolean mergeOptions)
+    private static Outcome apply(String profileId, java.util.Collection<String> seen, boolean mergeOptions,
+                                 java.util.Collection<String> skippedOptions)
             throws IOException {
         Path profileFile = ProfileStore.file(profileId);
         if (!Files.exists(profileFile)) {
@@ -160,7 +157,7 @@ public final class ClientApply {
         }
         int optionCount = 0;
         if (mergeOptions) {
-            optionCount = mergeOptions(mc, profile, report);
+            optionCount = mergeOptions(mc, profile, report, skippedOptions);
         }
         KeyResult keys = applyKeys(options, profile, seen, report, new ConflictPolicy.Forge());
         int keyCount = keys.changed;
@@ -192,13 +189,16 @@ public final class ClientApply {
         }
     }
 
-    private static int mergeOptions(Minecraft mc, Profile profile, List<String> report) throws IOException {
+    private static int mergeOptions(Minecraft mc, Profile profile, List<String> report,
+                                    java.util.Collection<String> skipped) throws IOException {
         if (profile.options == null || profile.options.values.isEmpty()) {
             return 0;
         }
         Path file = mc.gameDirectory.toPath().resolve("options.txt");
         List<String> lines = Files.exists(file) ? Files.readAllLines(file, StandardCharsets.UTF_8) : new ArrayList<>();
-        OptionsMerger.Result r = OptionsMerger.merge(lines, profile.options.values, profile.options.excluded);
+        List<String> excluded = new ArrayList<>(profile.options.excluded);
+        excluded.addAll(skipped);
+        OptionsMerger.Result r = OptionsMerger.merge(lines, profile.options.values, excluded);
         for (String bad : r.rejected) {
             LOGGER.warn("[UniqueOption] skipped option with a malformed value: {}", bad);
             report.add("skipped option: " + bad);

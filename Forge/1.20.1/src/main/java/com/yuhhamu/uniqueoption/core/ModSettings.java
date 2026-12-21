@@ -20,6 +20,15 @@ public final class ModSettings {
         return p == null ? priority : p;
     }
 
+    public void changeKeyPriority(String canonicalKeyId, int delta) {
+        int value = priorityOf(canonicalKeyId) + delta;
+        if (value == priority) {
+            keyPriorities.remove(canonicalKeyId);
+        } else {
+            keyPriorities.put(canonicalKeyId, value);
+        }
+    }
+
     public String canonicalId(String keyId) {
         if (keyAliases == null) {
             return keyId;
