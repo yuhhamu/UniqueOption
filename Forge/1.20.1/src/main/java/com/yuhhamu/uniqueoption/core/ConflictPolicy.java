@@ -18,8 +18,6 @@ public interface ConflictPolicy {
     }
 
     final class Forge implements ConflictPolicy {
-        public static final String UNIVERSAL = "UNIVERSAL";
-
         @Override
         public boolean supports(KeyCombo combo) {
             return combo.mods().size() <= 1;
@@ -28,15 +26,23 @@ public interface ConflictPolicy {
         @Override
         public boolean conflicts(KeyCombo combo, String context, List<Occupied> occupied) {
             for (Occupied o : occupied) {
-                if (combo.equals(o.combo) && contextsConflict(context, o.context)) {
+                if (combo.equals(o.combo) && KeyScene.overlap(context, o.context)) {
                     return true;
                 }
             }
             return false;
         }
+    }
 
-        static boolean contextsConflict(String a, String b) {
-            return UNIVERSAL.equals(a) || UNIVERSAL.equals(b) || (a != null && a.equals(b));
+    final class AsWritten implements ConflictPolicy {
+        @Override
+        public boolean supports(KeyCombo combo) {
+            return combo.mods().size() <= 1;
+        }
+
+        @Override
+        public boolean conflicts(KeyCombo combo, String context, List<Occupied> occupied) {
+            return false;
         }
     }
 

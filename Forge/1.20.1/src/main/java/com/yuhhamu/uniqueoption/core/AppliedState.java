@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public final class AppliedState {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -21,6 +22,7 @@ public final class AppliedState {
 
     public List<String> seenKeymappings;
     public List<String> seenMods;
+    public Map<String, Yielded> yielded;
 
     public AppliedState() {
     }

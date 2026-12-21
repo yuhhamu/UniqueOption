@@ -7,6 +7,7 @@ import com.yuhhamu.uniqueoption.core.Profile;
 import com.yuhhamu.uniqueoption.core.ProfileCapture;
 import com.yuhhamu.uniqueoption.core.ProfileDiff;
 import com.yuhhamu.uniqueoption.core.ProfileIds;
+import com.yuhhamu.uniqueoption.core.Yielded;
 import net.minecraft.client.Minecraft;
 
 import java.io.IOException;
@@ -34,6 +35,7 @@ public final class ProfileActions {
         save(id, null);
         if (first) {
             ProfileStore.setDefault(id);
+            ClientApply.markCurrentAsApplied(id);
         }
         return id;
     }
@@ -45,17 +47,18 @@ public final class ProfileActions {
     public static void updateFromCurrent(String id, Map<String, ModSettings> mods) throws IOException {
         Profile base = ProfileStore.read(id);
         base.mods = new LinkedHashMap<String, ModSettings>(mods);
-        save(id, base, EditSession.subs());
+        save(id, base, EditSession.subs(), null);
     }
 
     private static void save(String id, Profile base) throws IOException {
-        save(id, base, null);
+        save(id, base, null, ClientApply.yielded());
     }
 
-    private static void save(String id, Profile base, Map<String, List<KeyCombo>> subs) throws IOException {
+    private static void save(String id, Profile base, Map<String, List<KeyCombo>> subs,
+                             Map<String, Yielded> yielded) throws IOException {
         Minecraft mc = Minecraft.getInstance();
         ProfileCapture.Result r = ProfileCapture.capture(base, id, null, optionLines(mc),
-                GameKeys.installed(mc.options), GameKeys.loadedMods(), GameKeys.mcVersion(), subs);
+                GameKeys.installed(mc.options), GameKeys.loadedMods(), GameKeys.mcVersion(), subs, yielded);
         ProfileStore.write(id, r.profile);
     }
 

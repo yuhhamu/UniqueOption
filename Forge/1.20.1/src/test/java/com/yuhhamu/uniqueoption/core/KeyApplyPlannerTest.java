@@ -171,7 +171,7 @@ class KeyApplyPlannerTest {
         subs.put(ProfileCapture.subsKey("jei", "key.jei.showRecipe"),
                 Arrays.asList(k("key.keyboard.g"), k("key.keyboard.h", "CONTROL")));
         ProfileCapture.Result r = ProfileCapture.capture(base, "p", null, Collections.<String>emptyList(),
-                installed, MODS, "1.20.1", subs);
+                installed, MODS, "1.20.1", subs, null);
         KeyEntry jei = null;
         KeyEntry example = null;
         for (KeyEntry e : r.profile.keybinds) {

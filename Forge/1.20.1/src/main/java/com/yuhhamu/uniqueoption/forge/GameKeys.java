@@ -1,8 +1,8 @@
 package com.yuhhamu.uniqueoption.forge;
 
-import com.yuhhamu.uniqueoption.core.ConflictPolicy;
 import com.yuhhamu.uniqueoption.core.InstalledKey;
 import com.yuhhamu.uniqueoption.core.KeyCombo;
+import com.yuhhamu.uniqueoption.core.KeyScene;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Options;
@@ -23,7 +23,8 @@ public final class GameKeys {
     public static List<InstalledKey> installed(Options options) {
         List<InstalledKey> list = new ArrayList<>();
         for (KeyMapping m : options.keyMappings) {
-            list.add(new InstalledKey(m.getName(), m.getCategory(), currentOf(m), contextOf(m)));
+            list.add(new InstalledKey(m.getName(), m.getCategory(), currentOf(m),
+                    KeyScene.of(m.getName(), contextOf(m))));
         }
         return list;
     }
@@ -50,14 +51,15 @@ public final class GameKeys {
     static String contextOf(KeyMapping m) {
         IKeyConflictContext ctx = m.getKeyConflictContext();
         if (ctx == KeyConflictContext.UNIVERSAL) {
-            return ConflictPolicy.Forge.UNIVERSAL;
+            return KeyScene.UNIVERSAL;
         }
         if (ctx == KeyConflictContext.IN_GAME) {
-            return "IN_GAME";
+            return KeyScene.IN_GAME;
         }
         if (ctx == KeyConflictContext.GUI) {
-            return "GUI";
+            return KeyScene.GUI;
         }
-        return "CUSTOM:" + ctx.getClass().getName();
+        String instance = ctx instanceof Enum<?> e ? e.name() : Integer.toHexString(System.identityHashCode(ctx));
+        return KeyScene.CUSTOM_PREFIX + ctx.getClass().getName() + "#" + instance;
     }
 }

@@ -24,7 +24,7 @@ public final class ProfileCapture {
 
     public static Result capture(Profile base, String id, String name, List<String> optionLines,
                                  List<InstalledKey> installed, Set<String> loadedMods, String mcVersion) {
-        return capture(base, id, name, optionLines, installed, loadedMods, mcVersion, null);
+        return capture(base, id, name, optionLines, installed, loadedMods, mcVersion, null, null);
     }
 
     public static String subsKey(String mod, String canonicalId) {
@@ -33,7 +33,8 @@ public final class ProfileCapture {
 
     public static Result capture(Profile base, String id, String name, List<String> optionLines,
                                  List<InstalledKey> installed, Set<String> loadedMods, String mcVersion,
-                                 Map<String, List<KeyCombo>> subsOverride) {
+                                 Map<String, List<KeyCombo>> subsOverride,
+                                 Map<String, Yielded> yielded) {
         Profile p = new Profile();
         p.id = id;
         p.name = name != null ? name : (base != null && base.name != null ? base.name : id);
@@ -89,11 +90,12 @@ public final class ProfileCapture {
                     target = e;
                 }
             }
+            KeyCombo unresolved = Yielded.mainOf(yielded, ik);
             if (target == null) {
-                target = new KeyEntry(canonical, mod, ik.current, new ArrayList<KeyCombo>());
+                target = new KeyEntry(canonical, mod, unresolved == null ? ik.current : unresolved, new ArrayList<KeyCombo>());
                 target.mc = ms.shareAcrossVersions ? null : mcVersion;
                 entries.add(target);
-            } else {
+            } else if (unresolved == null) {
                 target.main = ik.current;
             }
             if (subsOverride != null) {

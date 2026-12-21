@@ -12,6 +12,7 @@ import com.yuhhamu.uniqueoption.core.KeyCombo;
 import com.yuhhamu.uniqueoption.core.OptionsMerger;
 import com.yuhhamu.uniqueoption.core.Profile;
 import com.yuhhamu.uniqueoption.core.ProfileIO;
+import com.yuhhamu.uniqueoption.core.Yielded;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -25,6 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public final class ClientApply {
@@ -98,11 +100,38 @@ public final class ClientApply {
         }
     }
 
+    static Map<String, Yielded> yielded() throws IOException {
+        return Files.exists(statePath()) ? AppliedState.read(statePath()).yielded : null;
+    }
+
+    static void markCurrentAsApplied(String profileId) throws IOException {
+        AppliedState state = new AppliedState();
+        state.profileId = profileId;
+        state.appliedProfileId = profileId;
+        state.yielded = yielded();
+        remember(state);
+    }
+
+    private static void remember(AppliedState state) throws IOException {
+        state.seenKeymappings = names(Minecraft.getInstance().options);
+        state.seenMods = new ArrayList<>(GameKeys.loadedMods());
+        state.write(statePath());
+    }
+
+    private static void backUpOptions(Minecraft mc) throws IOException {
+        Path file = mc.gameDirectory.toPath().resolve("options.txt");
+        Path backup = statePath().resolveSibling("options-before-first-apply.txt");
+        if (Files.exists(file) && !Files.exists(backup)) {
+            Files.createDirectories(backup.getParent());
+            Files.copy(file, backup);
+        }
+    }
+
     static void loadIntoGame(Profile profile) throws IOException {
         Minecraft mc = Minecraft.getInstance();
         List<String> report = new ArrayList<>();
         mergeOptions(mc, profile, report);
-        applyKeys(mc.options, profile, new ArrayList<String>(), report);
+        applyKeys(mc.options, profile, new ArrayList<String>(), report, new ConflictPolicy.AsWritten());
     }
 
     private static List<String> names(Options options) {
@@ -125,22 +154,25 @@ public final class ClientApply {
         Options options = mc.options;
         List<String> report = new ArrayList<>();
 
+        AppliedState previous = Files.exists(statePath()) ? AppliedState.read(statePath()) : null;
+        if (previous == null) {
+            backUpOptions(mc);
+        }
         int optionCount = 0;
         if (mergeOptions) {
             optionCount = mergeOptions(mc, profile, report);
         }
-        int keyCount = applyKeys(options, profile, seen, report);
+        KeyResult keys = applyKeys(options, profile, seen, report, new ConflictPolicy.Forge());
+        int keyCount = keys.changed;
 
-        AppliedState previous = Files.exists(statePath()) ? AppliedState.read(statePath()) : null;
         boolean isDefault = profileId.equals(ProfileStore.defaultId());
         AppliedState state = isDefault || previous == null ? new AppliedState() : previous;
         if (isDefault || previous == null) {
             state.profileId = profile.id == null ? profileId : profile.id;
         }
         state.appliedProfileId = profile.id == null ? profileId : profile.id;
-        state.seenKeymappings = names(options);
-        state.seenMods = new ArrayList<>(GameKeys.loadedMods());
-        state.write(statePath());
+        state.yielded = Yielded.update(previous == null ? null : previous.yielded, keys.plan);
+        remember(state);
 
         report.add("applied " + keyCount + " key(s), " + optionCount + " option(s)");
         LOGGER.info("[UniqueOption] {}", report.get(report.size() - 1));
@@ -179,19 +211,23 @@ public final class ClientApply {
         return r.changed;
     }
 
-    private static int applyKeys(Options options, Profile full, java.util.Collection<String> seen, List<String> report) {
+    private record KeyResult(int changed, List<Assignment> plan) {
+    }
+
+    private static KeyResult applyKeys(Options options, Profile full, java.util.Collection<String> seen,
+                                       List<String> report, ConflictPolicy policy) {
         List<InstalledKey> installed = GameKeys.installed(options);
         Set<String> loadedMods = GameKeys.loadedMods();
         Profile profile = seen.isEmpty() ? full : FirstSeen.unseenOnly(full, installed, loadedMods, seen);
 
         String mcVersion = GameKeys.mcVersion();
         List<Assignment> plan = KeyApplyPlanner.plan(profile, mcVersion, installed, loadedMods,
-                new ConflictPolicy.Forge(), false);
+                policy, false);
 
         int changed = 0;
         for (Assignment a : plan) {
-            LOGGER.info("[UniqueOption] {}", a);
-            report.add(a.toString());
+            LOGGER.info("[UniqueOption] {} [{}]", a, a.key.context);
+            report.add(a + " [" + a.key.context + "]");
             if (!a.changed()) {
                 continue;
             }
@@ -207,7 +243,7 @@ public final class ClientApply {
             KeyMapping.resetMapping();
             options.save();
         }
-        return changed;
+        return new KeyResult(changed, plan);
     }
 
     private static void set(KeyMapping m, KeyCombo combo) {

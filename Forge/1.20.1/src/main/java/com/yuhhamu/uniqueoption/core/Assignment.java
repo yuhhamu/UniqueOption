@@ -4,11 +4,13 @@ public final class Assignment {
     public final InstalledKey key;
     public final KeyCombo result;
     public final int index;
+    public final KeyCombo main;
 
-    public Assignment(InstalledKey key, KeyCombo result, int index) {
+    public Assignment(InstalledKey key, KeyCombo result, int index, KeyCombo main) {
         this.key = key;
         this.result = result;
         this.index = index;
+        this.main = main;
     }
 
     public boolean changed() {

@@ -84,7 +84,7 @@ public final class KeyApplyPlanner {
                     KeyCombo c = candidates.get(i);
                     if (c.isUnbound()) {
                         if (i == 0) {
-                            assigned = new Assignment(t.key, KeyCombo.UNBOUND, 0);
+                            assigned = new Assignment(t.key, KeyCombo.UNBOUND, 0, candidates.get(0));
                             break;
                         }
                         continue;
@@ -94,11 +94,11 @@ public final class KeyApplyPlanner {
                     }
                     if (!policy.conflicts(c, t.key.context, occupied)) {
                         added.add(new ConflictPolicy.Occupied(c, t.key.context));
-                        assigned = new Assignment(t.key, c, i);
+                        assigned = new Assignment(t.key, c, i, candidates.get(0));
                         break;
                     }
                 }
-                result.add(assigned != null ? assigned : new Assignment(t.key, KeyCombo.UNBOUND, -1));
+                result.add(assigned != null ? assigned : new Assignment(t.key, KeyCombo.UNBOUND, -1, candidates.get(0)));
             }
             occupied.addAll(added);
             start = end;
